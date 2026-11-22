@@ -22,8 +22,9 @@ data class UiSkin(
 
 /** فهرست پوسته‌ها — ترتیب با [UiSkinMode] یکی است */
 val UiSkins: List<UiSkin> = listOf(
-    // شیشه‌مایع — ترنسلوسنتِ براق با هایلایت مایع (سبک Apple)
-    UiSkin(UiSkinMode.GLASS, light = Color(0x8CFFFFFF), dark = Color(0x24FFFFFF)),
+    // شیشه‌مایع — ترنسلوسنتِ براق با هایلایت مایع (سبک Apple، مطابق عکس مرجع:
+    // سطح‌های خیلی شفاف که رنگ پس‌زمینه/والپیپر از پشتشان می‌گذرد)
+    UiSkin(UiSkinMode.GLASS, light = Color(0x73FFFFFF), dark = Color(0x2EFFFFFF)),
     // تخت — مات کامل، بدون شفافیت و برق
     UiSkin(UiSkinMode.FLAT, light = Color(0xFFFFFFFF), dark = Color(0xFF1C1C24)),
     // نئومورفیک — سطح همرنگ پس‌زمینه با لبهٔ نرم (Soft UI)
@@ -38,11 +39,13 @@ fun uiSkinAt(id: Int): UiSkin = UiSkins.firstOrNull { it.id == id } ?: UiSkins[0
  * سطح‌های پوسته بنشیند.
  */
 fun AlvandPalette.skinned(skinId: Int): AlvandPalette = when (skinId) {
-    // شیشه‌مایع: شیشهٔ شفاف‌تر و براق‌تر، لبهٔ روشن و برق مایع پررنگ‌تر از پیش‌فرض
+    // شیشه‌مایع: شیشهٔ خیلی شفاف و براق، لبهٔ روشن و برق مایع قوی؛ scrim کمی
+    // قوی‌تر تا متن روی والپیپر شلوغ خوانا بماند (مثل عکس مرجع)
     UiSkinMode.GLASS -> copy(
-        glass = if (isDark) Color.White.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.55f),
-        glassBorder = if (isDark) Color.White.copy(alpha = 0.30f) else Color.White.copy(alpha = 0.92f),
-        sheen = if (isDark) Color.White.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.70f)
+        glass = if (isDark) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.45f),
+        glassBorder = if (isDark) Color.White.copy(alpha = 0.32f) else Color.White.copy(alpha = 0.92f),
+        sheen = if (isDark) Color.White.copy(alpha = 0.28f) else Color.White.copy(alpha = 0.75f),
+        scrim = scrim.copy(alpha = (scrim.alpha + 0.06f).coerceAtMost(0.75f))
     )
     // تخت/مات: شیشهٔ شفاف و برق لبه حذف، همهٔ سطح‌ها مات کامل
     UiSkinMode.FLAT -> copy(
@@ -52,31 +55,32 @@ fun AlvandPalette.skinned(skinId: Int): AlvandPalette = when (skinId) {
         sheet = if (isDark) Color(0xFF1C1C24) else Color.White,
         scrim = scrim.copy(alpha = scrim.alpha * 0.8f)
     )
-    // نئومورفیک: سطح همرنگ پس‌زمینه با لبهٔ روشن — بیرون‌زدگی نرم (Soft UI)
+    // نئومورفیک: سطح همرنگ پس‌زمینه با لبهٔ روشن و سایهٔ نرم — مطابق عکس مرجع:
+    // پس‌زمینهٔ لاوندری-خاکستری، کارت‌ها کمی روشن‌تر، کنتراست خیلی کم
     UiSkinMode.NEUMORPH -> if (isDark) copy(
-        bg = Color(0xFF262A33),
+        bg = Color(0xFF22252F),
         ink = Color(0xFFE6EAF2),
         sub = Color(0xFF9AA3B2),
-        line = Color(0xFF3A404D),
-        track = Color(0xFF3A404D),
-        card = Color(0xFF262A33),
-        sheet = Color(0xFF262A33),
-        glass = Color(0xFF262A33),
-        glassBorder = Color(0xFF3F4654),
-        sheen = Color.White.copy(alpha = 0.08f),
+        line = Color(0xFF3F4553),
+        track = Color(0xFF3F4553),
+        card = Color(0xFF2B2F3B),
+        sheet = Color(0xFF2B2F3B),
+        glass = Color(0xFF2B2F3B),
+        glassBorder = Color(0xFF424A5A),
+        sheen = Color.White.copy(alpha = 0.07f),
         scrim = Color.Black.copy(alpha = 0.65f)
     ) else copy(
-        bg = Color(0xFFE4E9F2),
-        ink = Color(0xFF2D3644),
-        sub = Color(0xFF6A7482),
-        line = Color(0xFFC8CDD8),
-        track = Color(0xFFC8CDD8),
-        card = Color(0xFFE4E9F2),
-        sheet = Color(0xFFE4E9F2),
-        glass = Color(0xFFE4E9F2),
+        bg = Color(0xFFE3E6F2),
+        ink = Color(0xFF3A4156),
+        sub = Color(0xFF8A90A6),
+        line = Color(0xFFD5D9E6),
+        track = Color(0xFFD5D9E6),
+        card = Color(0xFFF1F3FA),
+        sheet = Color(0xFFF1F3FA),
+        glass = Color(0xFFF1F3FA),
         glassBorder = Color(0xFFFFFFFF),
-        sheen = Color.White.copy(alpha = 0.55f),
-        scrim = Color.Black.copy(alpha = 0.42f)
+        sheen = Color.White.copy(alpha = 0.50f),
+        scrim = Color.Black.copy(alpha = 0.45f)
     )
     else -> this
 }

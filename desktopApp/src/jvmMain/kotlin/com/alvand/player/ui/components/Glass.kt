@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.alvand.player.ui.theme.LocalAP
+import com.alvand.player.ui.theme.LocalSkin
 
 /**
  * کارت «لیکویید گلس»: سطح نیمه‌شفاف + برق لبه + هایلایت بالا + سایه نرم.
@@ -35,12 +36,26 @@ fun GlassCard(
     content: @Composable BoxScope.() -> Unit
 ) {
     val pal = LocalAP.current
+    val skin = LocalSkin.current
+
+    // شخصیت سطح بر اساس پوسته:
+    // • شیشه‌مایع: سایهٔ ملایم + برق لبه (پیش‌فرض)
+    // • تخت: بدون سایه و با خط ظریف — سرراست و مات
+    // • نئومورفیک: سطح همرنگ پس‌زمینه + سایهٔ نرمِ عمیق + لبهٔ روشن
+    val (border, elevation) = when (skin) {
+        com.alvand.player.data.UiSkinMode.FLAT ->
+            BorderStroke(1.dp, pal.glassBorder) to 0.dp
+        com.alvand.player.data.UiSkinMode.NEUMORPH ->
+            BorderStroke(1.5.dp, pal.glassBorder) to 16.dp
+        else ->
+            BorderStroke(1.dp, pal.glassBorder) to 10.dp
+    }
     Surface(
         modifier = modifier.then(if (onClick != null) Modifier.clickable { onClick() } else Modifier),
         shape = shape,
         color = pal.glass,
-        border = BorderStroke(1.dp, pal.glassBorder),
-        shadowElevation = 10.dp
+        border = border,
+        shadowElevation = elevation
     ) {
         Box {
             // برق شیشه از بالا

@@ -15,12 +15,16 @@ import com.alvand.player.theme.LightPalette
 import com.alvand.player.theme.accentThemeAt
 import com.alvand.player.theme.skinned
 import com.alvand.player.theme.tintedWith
+import com.alvand.player.data.UiSkinMode
 
 /** پالت فعال در درخت Compose */
 val LocalAP = staticCompositionLocalOf { LightPalette }
 
 /** تم رنگی فعال در درخت Compose */
 val LocalAccentTheme = staticCompositionLocalOf { AccentThemes[0] }
+
+/** پوستهٔ فعال (۰=شیشه‌مایع، ۱=تخت، ۲=نئومورفیک) */
+val LocalSkin = staticCompositionLocalOf { 0 }
 
 /** اسکیم پایه مینیمال (فالبک وقتی کاور/رنگی در دسترس نیست) */
 val BaseScheme = lightColorScheme(
@@ -91,7 +95,8 @@ fun AlvandTheme(
 
     CompositionLocalProvider(
         LocalAP provides pal,
-        LocalAccentTheme provides accentTheme
+        LocalAccentTheme provides accentTheme,
+        LocalSkin provides uiSkinId
     ) {
         MaterialTheme(
             colorScheme = scheme,

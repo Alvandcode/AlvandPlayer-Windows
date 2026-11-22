@@ -44,12 +44,13 @@ class UiSkinTest {
     @Test
     fun `neumorph surfaces blend into background`() {
         val neu = LightPalette.skinned(UiSkinMode.NEUMORPH)
-        assertEquals(neu.bg, neu.card, "neumorph card must match background")
-        assertEquals(neu.bg, neu.glass, "neumorph glass must match background")
-        assertTrue(neu.glassBorder.alpha > 0f, "neumorph needs light edge")
+        assertEquals(1f, neu.glass.alpha, "neumorph glass must be opaque")
+        assertEquals(neu.card, neu.glass, "neumorph card and glass must match")
+        assertTrue(neu.card != neu.bg, "cards slightly lighter than bg like reference")
+        assertEquals(1f, neu.glassBorder.alpha, "neumorph light edge must be opaque white")
         val neuDark = DarkPalette.skinned(UiSkinMode.NEUMORPH)
-        assertEquals(neuDark.bg, neuDark.card)
-        assertEquals(neuDark.bg, neuDark.glass)
+        assertEquals(1f, neuDark.glass.alpha)
+        assertEquals(neuDark.card, neuDark.glass)
     }
 
     @Test
