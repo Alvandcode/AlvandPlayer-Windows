@@ -82,14 +82,15 @@ class LibraryStore(
      */
     private val scanCancelled = java.util.concurrent.atomic.AtomicBoolean(false)
 
-    /** نتیجهٔ فیلتر + سورت روی فهرست فعلی */
+    /** نتیجهٔ فیلتر + سورت روی فهرست فعلی — بدون تکرارِ id تا کلیدهای
+     *  LazyColumn هیچ‌وقت دوبار یکسان نشوند (کرش Compose). */
     fun visibleSongs(): List<Song> = LibraryFilter.filterAndSort(
         songs = _songs.value,
         query = _query.value,
         sortMode = settings.current.librarySort,
         liked = settings.current.likedIds,
         favoritesOnly = _favoritesOnly.value
-    )
+    ).distinctBy { it.id }
 
     fun setQuery(value: String) { _query.value = value }
 
@@ -204,6 +205,10 @@ class LibraryStore(
                 }
 
                 val knownUris = _songs.value.mapTo(HashSet()) { it.uri }
+                // فیلتر تکرارِ «داخل همین اسکن»: فایل یکسان که از دو ریشهٔ همپوشان
+                // (مثلاً C:\Music و C:\Music\Album) دوبار می‌آید. با knownUris
+                // قاطی نمی‌کنیم چون آن نشان‌دهندهٔ «قبلاً در کتابخانه» است، نه تکرار.
+                val seenInScan = HashSet<String>(files.size)
                 val merged = ArrayList<Song>(files.size)
                 var added = 0
 
@@ -211,8 +216,10 @@ class LibraryStore(
                     // اگر کاربر لغو کرد، همین‌جا ولش کن — نباید تا آخر ادامه دهیم
                     if (scanCancelled.get()) return@launch
                     val song = withContext(Dispatchers.IO) { TagReader.toSong(file) }
-                    if (knownUris.add(song.uri)) added++
-                    merged.add(song)
+                    if (seenInScan.add(song.uri)) {
+                        merged.add(song)
+                        if (knownUris.add(song.uri)) added++
+                    }
                     if (index % 25 == 0) _scanState.value = ScanState.Running(index + 1)
                 }
                 val truncated = files.size >= FolderScanner.MAX_SONGS

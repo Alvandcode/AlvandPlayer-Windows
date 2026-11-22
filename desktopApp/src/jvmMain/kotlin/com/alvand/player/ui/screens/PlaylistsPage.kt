@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -229,7 +230,9 @@ private fun PlaylistCard(
                             .height(220.dp),
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        items(songs, key = { it.id }) { e ->
+                        // پلی‌لیست می‌تواند قانوناً همان آهنگ را دو بار داشته باشد؛
+                        // کلید باید یگانه باشد نه فقط id (کرش LazyColumn).
+                        itemsIndexed(songs, key = { i, e -> "$i-${e.id}" }) { _, e ->
                             Text(
                                 "${e.title} — ${e.artist}",
                                 fontSize = 12.sp,

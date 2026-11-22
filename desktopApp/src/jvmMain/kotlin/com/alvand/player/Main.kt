@@ -442,10 +442,14 @@ private fun AlvandApp(
     val recentHistory by playlistsRepo.observeRecent(20).collectAsState(initial = emptyList())
     val mostPlayedHistory by playlistsRepo.observeMostPlayed(12).collectAsState(initial = emptyList())
     val recentSongs = remember(recentHistory, librarySongs) {
+        // dedupe: یک آهنگ که دو بار پخش شده دو ردیف تاریخچه دارد؛ نمایش تکراری
+        // هم UI را خراب می‌کرد و هم کلید تکراری LazyColumn (کرش Compose).
         recentHistory.mapNotNull { h -> librarySongs.firstOrNull { it.id == h.songId } }
+            .distinctBy { it.id }
     }
     val mostPlayedSongs = remember(mostPlayedHistory, librarySongs) {
         mostPlayedHistory.mapNotNull { h -> librarySongs.firstOrNull { it.id == h.songId } }
+            .distinctBy { it.id }
     }
     val playlists by playlistsRepo.observePlaylists().collectAsState(initial = emptyList())
     // آهنگ‌های هر پلی‌لیست کش می‌شوند تا با هر بازشدن، دیتابیس دوباره خوانده نشود

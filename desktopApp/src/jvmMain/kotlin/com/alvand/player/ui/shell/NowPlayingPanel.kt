@@ -262,7 +262,7 @@ fun NowPlayingPanel(
                     .weight(1f, fill = false),
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-                itemsIndexed(state.queue, key = { _, item -> item.id }) { index, item ->
+                itemsIndexed(state.queue, key = { index, item -> "$index-${item.id}" }) { index, item ->
                     QueueRow(
                         index = index,
                         item = item,
