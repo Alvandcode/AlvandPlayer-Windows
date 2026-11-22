@@ -195,14 +195,16 @@ class HttpStreamDecoder private constructor(
             socket.soTimeout = 10_000
 
             val path = "${url.path.orEmpty()}${url.query?.let { "?$it" }.orEmpty()}"
-            OutputStreamWriter(socket.getOutputStream(), Charsets.ISO_8859_1).use { w ->
-                w.write("GET $path HTTP/1.0\r\n")
-                w.write("Host: ${url.host}\r\n")
-                w.write("User-Agent: AlvandPlayer/1.2.4\r\n")
-                w.write("Accept: */*\r\n")
-                w.write("Icy-MetaData: 0\r\n")
-                w.write("Connection: close\r\n\r\n")
-            }
+            // ⚠️ نکتهٔ حیاتی: writer را **نباید** close کرد — بستن OutputStream
+            // سوکت را هم می‌بندد و پاسخ هرگز خوانده نمی‌شود. فقط flush می‌کنیم.
+            val writer = OutputStreamWriter(socket.getOutputStream(), Charsets.ISO_8859_1)
+            writer.write("GET $path HTTP/1.0\r\n")
+            writer.write("Host: ${url.host}\r\n")
+            writer.write("User-Agent: AlvandPlayer/1.2.4\r\n")
+            writer.write("Accept: */*\r\n")
+            writer.write("Icy-MetaData: 0\r\n")
+            writer.write("Connection: close\r\n\r\n")
+            writer.flush()
 
             val reader = socket.getInputStream().buffered().let { buf ->
                 // خواندن هدرها خط‌به‌خط تا خط خالی

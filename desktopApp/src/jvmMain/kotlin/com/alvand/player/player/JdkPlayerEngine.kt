@@ -516,6 +516,14 @@ override suspend fun previous() {
         preparedItem = null
         val dec = decoderFactory(item.uri, item.mimeHint)
         if (dec == null) {
+            // شکستِ آماده‌سازی: پخش قبلی باید واقعاً متوقف شود — بدون این،
+            // آهنگِ قبلیِ محلی ادامه می‌یافت در حالی که آیتم جدید error داشت
+            // (همان «رادیو پلی نمی‌شود ولی آهنگ قبلی می‌ماند»).
+            stopPumpThread()
+            runCatching { decoder?.close() }
+            decoder = null
+            runCatching { output?.close() }
+            output = null
             _state.value = _state.value.copy(error = "cannot-decode", current = item)
             maybeSkipOnError()
             return
@@ -528,6 +536,12 @@ override suspend fun previous() {
         reopenOutputRequested = false
         val out = runCatching { outputFactory(fmt) }.getOrNull()
         if (out == null) {
+            // همان قانون: شکستِ آماده‌سازی ⇒ توقفِ کامل پخش قبلی
+            stopPumpThread()
+            runCatching { decoder?.close() }
+            decoder = null
+            runCatching { output?.close() }
+            output = null
             _state.value = _state.value.copy(error = "no-audio-output", current = item)
             maybeSkipOnError()
             return
