@@ -114,6 +114,10 @@ data class Strings(
     val onlineStations: String,   // windows-only
     val radioLive: String,        // windows-only
     val radioPlayingNow: String,  // windows-only
+    val addStation: String,       // windows-only
+    val stationName: String,      // windows-only
+    val stationUrl: String,       // windows-only
+    val add: String,              // windows-only
     val discoverEmpty: String,
     val searchNoResults: String,
     val volumeLabel: String,
@@ -342,6 +346,10 @@ val StringsEn = Strings(
     onlineStations = "Online stations",
     radioLive = "Live",
     radioPlayingNow = "Playing radio…",
+    addStation = "Add station",
+    stationName = "Station name (e.g. Radio Javan)",
+    stationUrl = "Stream URL (http…, MP3)",
+    add = "Add",
     discoverEmpty = "Charts need an online service, which is not connected.",
     searchNoResults = "No results",
     volumeLabel = "Volume",
@@ -551,6 +559,10 @@ val StringsFa = Strings(
     onlineStations = "ایستگاه‌های آنلاین",
     radioLive = "زنده",
     radioPlayingNow = "در حال پخش رادیو…",
+    addStation = "افزودن ایستگاه",
+    stationName = "نام ایستگاه (مثلاً رادیو جوان)",
+    stationUrl = "آدرس استریم (http… به MP3)",
+    add = "افزودن",
     discoverEmpty = "چارت‌ها به سرویس آنلاین نیاز دارند که وصل نیست.",
     searchNoResults = "نتیجه‌ای نیست",
     volumeLabel = "ولوم",

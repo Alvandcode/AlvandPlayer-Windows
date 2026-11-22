@@ -441,6 +441,10 @@ private fun AlvandApp(
     // کتابخانه‌اند نمایش داده می‌شوند (فایل حذف‌شده بی‌صدا رد می‌شود)
     val recentHistory by playlistsRepo.observeRecent(20).collectAsState(initial = emptyList())
     val mostPlayedHistory by playlistsRepo.observeMostPlayed(12).collectAsState(initial = emptyList())
+    // ایستگاه‌های رادیویی دلخواه کاربر — واکنش‌به‌تغییرات تنظیمات
+    val customStations = remember(state.customStations) {
+        settings.customStations()
+    }
     val recentSongs = remember(recentHistory, librarySongs) {
         // dedupe: یک آهنگ که دو بار پخش شده دو ردیف تاریخچه دارد؛ نمایش تکراری
         // هم UI را خراب می‌کرد و هم کلید تکراری LazyColumn (کرش Compose).
@@ -981,7 +985,10 @@ private fun AlvandApp(
                                     }
                                 },
                                 currentIsRemote = engineState.current?.isRemote == true,
-                                currentStationUrl = engineState.current?.uri
+                                currentStationUrl = engineState.current?.uri,
+                                customStations = customStations,
+                                onAddStation = { name, url -> settings.addCustomStation(name, url) },
+                                onRemoveStation = { url -> settings.removeCustomStation(url) }
                             )
 
                             Screen.EQUALIZER -> EqualizerPage(

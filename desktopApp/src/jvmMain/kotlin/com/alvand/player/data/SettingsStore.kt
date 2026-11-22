@@ -63,6 +63,7 @@ class SettingsStore(
                 visualizerEnabled = props.getProperty("visualizer_enabled")
                     ?.toBooleanStrictOrNull() ?: true,
                 windowGeom = props.getProperty("window_geom")?.takeIf { it.isNotBlank() } ?: "",
+                customStations = props.getProperty("custom_stations")?.takeIf { it.isNotBlank() } ?: "",
             )
         }.getOrElse { error ->
             // رفتار عمدی: فایل تنظیمات خراب یعنی برگشت به پیش‌فرض‌ها.
@@ -90,6 +91,7 @@ class SettingsStore(
             setProperty("performance_mode", s.performanceMode.toString())
             setProperty("visualizer_enabled", s.visualizerEnabled.toString())
             setProperty("window_geom", s.windowGeom)
+            setProperty("custom_stations", s.customStations)
             s.backgroundPath?.let { setProperty("background_uri", it) }
         }
 
@@ -164,6 +166,34 @@ class SettingsStore(
         if (w < 200f || h < 200f) return
         update { it.copy(windowGeom = "${x},${y},${w},${h}") }
     }
+
+    // ---- ایستگاه‌های رادیویی دلخواه ----
+
+    /** ایستگاه‌های رادیویی که خود کاربر اضافه کرده — قالب ذخیره: «name|url» با «؛» */
+    fun customStations(): List<Pair<String, String>> =
+        current.customStations.split(';')
+            .mapNotNull { entry ->
+                val i = entry.indexOf('|')
+                if (i <= 0 || i == entry.length - 1) null
+                else entry.substring(0, i).trim() to entry.substring(i + 1).trim()
+            }
+
+    fun addCustomStation(name: String, url: String) {
+        val n = name.trim().replace('|', ' ').replace(';', ' ')
+        val u = url.trim().replace(';', ' ')
+        if (n.isEmpty() || u.isEmpty() ||
+            !u.startsWith("http://", true) && !u.startsWith("https://", true)
+        ) return
+        val entry = "$n|$u"
+        val all = current.customStations
+        if (all.contains(entry)) return
+        update { it.copy(customStations = if (all.isBlank()) entry else "$all;$entry") }
+    }
+
+    fun removeCustomStation(url: String) {
+        val kept = customStations().filter { it.second != url }
+        update { it.copy(customStations = kept.joinToString(";") { (n, u) -> "$n|$u" }) }
+    }
     /** اسنپ‌شات صف playback — ذخیره و بازesti بین اجراها */
     fun setQueueSnapshot(snapshot: String) = update { it.copy(queueSnapshot = snapshot) }
 
@@ -204,6 +234,8 @@ data class AppSettings(
     val visualizerEnabled: Boolean = true,
     /** هندسهٔ پنجرهٔ اصلی بین اجراها: "x,y,w,h" — خالی یعنی پیش‌فرض 1040×820 وسط */
     val windowGeom: String = "",
+    /** ایستگاه‌های رادیویی دلخواه کاربر — «name|url» با جداکنندهٔ «؛» */
+    val customStations: String = "",
 ) {
     val isPersian: Boolean get() = com.alvand.player.data.AppLocale.normalize(language) == "fa"
 

@@ -23,13 +23,20 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -62,10 +69,16 @@ fun RadioPage(
     onPlayStation: (OnlineStation) -> Unit = {},
     currentIsRemote: Boolean = false,
     currentStationUrl: String? = null,
+    customStations: List<Pair<String, String>> = emptyList(),
+    onAddStation: (String, String) -> Unit = { _, _ -> },
+    onRemoveStation: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val s = LocalStrings.current
     val pal = LocalAP.current
+    var showAddStation by remember { mutableStateOf(false) }
+    var addName by remember { mutableStateOf(TextFieldValue("")) }
+    var addUrl by remember { mutableStateOf(TextFieldValue("")) }
     val artists = remember(songs) {
         LibraryFilter.groupByArtist(songs).sortedByDescending { it.songs.size }
     }
@@ -85,16 +98,41 @@ fun RadioPage(
         )
 
         // ---- ایستگاه‌های آنلاین ----
-        Text(
-            s.onlineStations,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            color = pal.ink
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                s.onlineStations,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = pal.ink,
+                modifier = Modifier.weight(1f)
+            )
+            // افزودن ایستگاه دلخواه — کاربر آدرس هر رادیویی (مثلاً فارسی) را اضافه می‌کند
+            IconButton(onClick = { showAddStation = true }) {
+                Icon(Icons.Default.Add, contentDescription = s.addStation, tint = pal.sub)
+            }
+        }
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            customStations.forEach { (name, url) ->
+                val isCurrent = currentIsRemote && currentStationUrl == url
+                CustomStationCard(
+                    name = name,
+                    url = url,
+                    isCurrent = isCurrent,
+                    onRemove = { onRemoveStation(url) },
+                    onClick = {
+                        onPlayStation(
+                            OnlineStation(
+                                name = name, nameFa = name,
+                                genre = "Custom", genreFa = "دلخواه",
+                                url = url, color = 0xFF6E4A8C
+                            )
+                        )
+                    }
+                )
+            }
             OnlineStations.all.forEach { station ->
                 val isCurrent = currentIsRemote && currentStationUrl == station.url
                 OnlineStationCard(
@@ -127,6 +165,49 @@ fun RadioPage(
             }
         }
         Spacer(Modifier.height(8.dp))
+    }
+
+    // دیالوگ افزودن ایستگاه دلخواه
+    if (showAddStation) {
+        androidx.compose.ui.window.Dialog(
+            onDismissRequest = { showAddStation = false }
+        ) {
+            Column(Modifier.background(pal.track).padding(20.dp).width(360.dp)) {
+                Text(s.addStation, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = pal.ink)
+                Spacer(Modifier.height(12.dp))
+                OutlinedTextField(
+                    value = addName,
+                    onValueChange = { addName = it },
+                    label = { Text(s.stationName) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = addUrl,
+                    onValueChange = { addUrl = it },
+                    label = { Text(s.stationUrl) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.align(Alignment.End)) {
+                    TextButton(onClick = { showAddStation = false }) { Text(s.cancel) }
+                    TextButton(
+                        onClick = {
+                            val n = addName.text.trim()
+                            val u = addUrl.text.trim()
+                            if (n.isNotEmpty() && (u.startsWith("http://") || u.startsWith("https://"))) {
+                                onAddStation(n, u)
+                                addName = TextFieldValue("")
+                                addUrl = TextFieldValue("")
+                                showAddStation = false
+                            }
+                        }
+                    ) { Text(s.add) }
+                }
+            }
+        }
     }
 }
 
@@ -297,6 +378,80 @@ private fun OnlineStationCard(
         Text(
             if (isPersian) station.genreFa else station.genre,
             fontSize = 11.sp,
+            color = pal.sub,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        if (isCurrent) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                s.radioPlayingNow,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Medium,
+                color = accentColor
+            )
+        }
+    }
+}
+
+/** کارت ایستگاه دلخواه — با دکمهٔ حذف گوشهٔ بالا */
+@Composable
+private fun CustomStationCard(
+    name: String,
+    url: String,
+    isCurrent: Boolean,
+    onRemove: () -> Unit,
+    onClick: () -> Unit
+) {
+    val pal = LocalAP.current
+    val s = LocalStrings.current
+    val accentColor = Color(0xFF6E4A8C)
+    Column(
+        Modifier
+            .width(170.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (isCurrent) accentColor.copy(alpha = 0.22f) else pal.glass)
+            .clickable(onClick = onClick)
+            .padding(12.dp)
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Brush.linearGradient(listOf(accentColor, accentColor.copy(alpha = 0.55f))))
+        ) {
+            Icon(
+                Icons.Filled.Radio,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.align(Alignment.Center).size(28.dp)
+            )
+            // حذف ایستگاه
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(4.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color.Black.copy(alpha = 0.45f))
+                    .clickable(onClick = onRemove)
+                    .padding(3.dp)
+            ) {
+                Text("✕", fontSize = 10.sp, color = Color.White, modifier = Modifier.padding(2.dp))
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            name,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = pal.ink,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            url.removePrefix("https://").removePrefix("http://").take(28),
+            fontSize = 10.sp,
             color = pal.sub,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
