@@ -16,10 +16,19 @@ class UiSkinTest {
     }
 
     @Test
-    fun `glass skin leaves palettes untouched`() {
-        assertSame(LightPalette, LightPalette.skinned(UiSkinMode.GLASS))
-        assertSame(DarkPalette, DarkPalette.skinned(UiSkinMode.GLASS))
-        assertSame(LightPalette, LightPalette.skinned(99)) // فالبک → شیشه‌ای
+    fun `unknown skin id falls back to glass untouched`() {
+        assertSame(LightPalette, LightPalette.skinned(99))
+        assertSame(DarkPalette, DarkPalette.skinned(99))
+    }
+
+    @Test
+    fun `liquid glass is more translucent and glossier than base`() {
+        val glass = LightPalette.skinned(UiSkinMode.GLASS)
+        assertTrue(glass.glass.alpha < LightPalette.glass.alpha, "liquid glass must be more transparent")
+        assertTrue(glass.sheen.alpha > LightPalette.sheen.alpha, "liquid glass sheen must be stronger")
+        val glassDark = DarkPalette.skinned(UiSkinMode.GLASS)
+        assertTrue(glassDark.glass.alpha < DarkPalette.glass.alpha)
+        assertTrue(glassDark.sheen.alpha > DarkPalette.sheen.alpha)
     }
 
     @Test
@@ -33,21 +42,21 @@ class UiSkinTest {
     }
 
     @Test
-    fun `paper skin is warm in both schemes and differs from base`() {
-        val paperLight = LightPalette.skinned(UiSkinMode.PAPER)
-        val paperDark = DarkPalette.skinned(UiSkinMode.PAPER)
-        // گرم بودن: قرمز بیشتر از آبی در پس‌زمینه
-        assertTrue(paperLight.bg.red > paperLight.bg.blue, "paper light bg must be warm")
-        assertTrue(paperDark.bg.red > paperDark.bg.blue, "paper dark bg must be warm")
-        assertNotEquals(LightPalette.bg, paperLight.bg)
-        assertNotEquals(DarkPalette.bg, paperDark.bg)
+    fun `neumorph surfaces blend into background`() {
+        val neu = LightPalette.skinned(UiSkinMode.NEUMORPH)
+        assertEquals(neu.bg, neu.card, "neumorph card must match background")
+        assertEquals(neu.bg, neu.glass, "neumorph glass must match background")
+        assertTrue(neu.glassBorder.alpha > 0f, "neumorph needs light edge")
+        val neuDark = DarkPalette.skinned(UiSkinMode.NEUMORPH)
+        assertEquals(neuDark.bg, neuDark.card)
+        assertEquals(neuDark.bg, neuDark.glass)
     }
 
     @Test
     fun `skinned then tinted keeps accent influence`() {
         val royal = accentThemeAt(1)
-        val pal = DarkPalette.skinned(UiSkinMode.PAPER).tintedWith(royal, isDark = true)
+        val pal = DarkPalette.skinned(UiSkinMode.NEUMORPH).tintedWith(royal, isDark = true)
         // tint روی card اثر می‌گذارد حتی بعد از پوسته
-        assertNotEquals(DarkPalette.skinned(UiSkinMode.PAPER).card, pal.card)
+        assertNotEquals(DarkPalette.skinned(UiSkinMode.NEUMORPH).card, pal.card)
     }
 }

@@ -9,9 +9,9 @@ object ThemeMode {
 
 /** پوستهٔ یوآی: ۰=شیشه‌ای (پیش‌فرض)، ۱=تخت/مات، ۲=کاغذی/استودیویی */
 object UiSkinMode {
-    const val GLASS = 0
-    const val FLAT = 1
-    const val PAPER = 2
+    const val GLASS = 0      // شیشه‌مایع
+    const val FLAT = 1       // تخت مات
+    const val NEUMORPH = 2   // نئومورفیک
     const val COUNT = 3
 }
 

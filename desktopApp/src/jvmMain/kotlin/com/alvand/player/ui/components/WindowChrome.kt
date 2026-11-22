@@ -69,6 +69,25 @@ fun AppTitleBar(
     var dragStartMouse by remember { mutableStateOf<java.awt.Point?>(null) }
     var dragStartPos by remember { mutableStateOf<WindowPosition.Absolute?>(null) }
 
+    // هندسهٔ شناور قبل از ماکسیمایز — باگ معروف Compose Desktop: روی پنجرهٔ
+    // undecorated، گذاشتن placement=Floating هندسهٔ قبلی را برنمی‌گرداند و
+    // پنجره در اندازهٔ فول‌اسکرین گیر می‌کند. پس خودمان قبل از ماکسیمایز
+    // ذخیره می‌کنیم و موقع برگشت صریحاً بازگردانی می‌کنیم.
+    var savedPos by remember { mutableStateOf<WindowPosition.Absolute?>(null) }
+    var savedSize by remember { mutableStateOf<DpSize?>(null) }
+
+    fun toggleMaximize() {
+        if (state.placement == WindowPlacement.Maximized) {
+            state.placement = WindowPlacement.Floating
+            savedPos?.let { state.position = it }
+            savedSize?.let { state.size = it }
+        } else {
+            (state.position as? WindowPosition.Absolute)?.let { savedPos = it }
+            savedSize = state.size
+            state.placement = WindowPlacement.Maximized
+        }
+    }
+
     Row(
         modifier
             .fillMaxWidth()
@@ -103,10 +122,7 @@ fun AppTitleBar(
             }
             .pointerInput(Unit) {
                 detectTapGestures(
-                    onDoubleTap = {
-                        state.placement =
-                            if (maximized) WindowPlacement.Floating else WindowPlacement.Maximized
-                    }
+                    onDoubleTap = { toggleMaximize() }
                 )
             },
         verticalAlignment = Alignment.CenterVertically
@@ -135,10 +151,7 @@ fun AppTitleBar(
         CaptionButton(
             hoverColor = pal.glass,
             iconColor = pal.sub,
-            onClick = {
-                state.placement =
-                    if (maximized) WindowPlacement.Floating else WindowPlacement.Maximized
-            }
+            onClick = { toggleMaximize() }
         ) { s, c ->
             if (maximized) {
                 // حالت restore: دو مربع روی هم

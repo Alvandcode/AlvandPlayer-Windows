@@ -312,7 +312,8 @@ fun main(args: Array<String>) {
                 snapshotFlow { windowState.isMinimized }
                     .collect { minimized -> controller.miniVisible.value = minimized }
             }
-            // ذخیرهٔ هندسهٔ پنجره بین اجراها: تغییر اندازه/مکان با debounce ۸۰۰ms
+            // ذخیرهٔ هندسهٔ پنجره بین اجراها: فقط در حالت شناور (نه ماکسیمایز)،
+            // وگرنه اندازهٔ فول‌اسکرین به‌عنوان اندازهٔ معمولی ذخیره می‌شود
             LaunchedEffect(windowState) {
                 snapshotFlow {
                     Triple(
@@ -323,9 +324,11 @@ fun main(args: Array<String>) {
                 }
                     .collect { (top, height) ->
                         kotlinx.coroutines.delay(800)
-                        settings.setWindowGeom(
-                            top.first, top.second, top.third, height
-                        )
+                        if (windowState.placement == androidx.compose.ui.window.WindowPlacement.Floating) {
+                            settings.setWindowGeom(
+                                top.first, top.second, top.third, height
+                            )
+                        }
                     }
             }
             AlvandApp(

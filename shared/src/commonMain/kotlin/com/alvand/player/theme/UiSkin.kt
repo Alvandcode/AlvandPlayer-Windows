@@ -5,7 +5,7 @@ import com.alvand.player.data.UiSkinMode
 
 /**
  * پوسته (اسکین) یوآی — برخلاف «تم رنگی» که فقط رنگ accent را عوض می‌کند،
- * پوسته شخصیت سطح‌ها را عوض می‌کند: شیشه‌ای، تخت مات، یا کاغذی گرم.
+ * پوسته شخصیت سطح‌ها را عوض می‌کند: شیشه‌مایع، نئومورفیک، یا تخت مات.
  *
  * پیاده‌سازی: هر پوسته یک تبدیل روی [AlvandPalette] است، پس بدون تغییر هیچ
  * کامپوننتی کل ظاهر برنامه عوض می‌شود.
@@ -22,22 +22,28 @@ data class UiSkin(
 
 /** فهرست پوسته‌ها — ترتیب با [UiSkinMode] یکی است */
 val UiSkins: List<UiSkin> = listOf(
-    // شیشه‌ای — پیش‌فرض: سطوح نیمه‌شفاف و برق لبه
-    UiSkin(UiSkinMode.GLASS, light = Color(0xB8FFFFFF), dark = Color(0x33FFFFFF)),
+    // شیشه‌مایع — ترنسلوسنتِ براق با هایلایت مایع (سبک Apple)
+    UiSkin(UiSkinMode.GLASS, light = Color(0x8CFFFFFF), dark = Color(0x24FFFFFF)),
     // تخت — مات کامل، بدون شفافیت و برق
     UiSkin(UiSkinMode.FLAT, light = Color(0xFFFFFFFF), dark = Color(0xFF1C1C24)),
-    // کاغذی/استودیویی — گرمِ کرم (روشن) یا قهوه‌ای گرم (تیره)
-    UiSkin(UiSkinMode.PAPER, light = Color(0xFFFBF5EA), dark = Color(0xFF201812))
+    // نئومورفیک — سطح همرنگ پس‌زمینه با لبهٔ نرم (Soft UI)
+    UiSkin(UiSkinMode.NEUMORPH, light = Color(0xFFE4E9F2), dark = Color(0xFF262A33))
 )
 
 fun uiSkinAt(id: Int): UiSkin = UiSkins.firstOrNull { it.id == id } ?: UiSkins[0]
 
 /**
- * پالت را به پوستهٔ داده‌شده تبدیل می‌کند. برای پوستهٔ شیشه‌ای بدون تغییر.
+ * پالت را به پوستهٔ داده‌شده تبدیل می‌کند.
  * ترتیب اعمال در تم: skinned() اول، tintedWith() بعد — تا رنگ accent هم روی
  * سطح‌های پوسته بنشیند.
  */
 fun AlvandPalette.skinned(skinId: Int): AlvandPalette = when (skinId) {
+    // شیشه‌مایع: شیشهٔ شفاف‌تر و براق‌تر، لبهٔ روشن و برق مایع پررنگ‌تر از پیش‌فرض
+    UiSkinMode.GLASS -> copy(
+        glass = if (isDark) Color.White.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.55f),
+        glassBorder = if (isDark) Color.White.copy(alpha = 0.30f) else Color.White.copy(alpha = 0.92f),
+        sheen = if (isDark) Color.White.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.70f)
+    )
     // تخت/مات: شیشهٔ شفاف و برق لبه حذف، همهٔ سطح‌ها مات کامل
     UiSkinMode.FLAT -> copy(
         glass = if (isDark) Color(0xFF1C1C24) else Color.White,
@@ -46,32 +52,31 @@ fun AlvandPalette.skinned(skinId: Int): AlvandPalette = when (skinId) {
         sheet = if (isDark) Color(0xFF1C1C24) else Color.White,
         scrim = scrim.copy(alpha = scrim.alpha * 0.8f)
     )
-    // کاغذی/استودیویی: پالت گرم — کرم کاغذی در روشن، قهوه‌ای گرم در تیره
-    UiSkinMode.PAPER -> if (isDark) copy(
-        bg = Color(0xFF14100B),
-        ink = Color(0xFFEFE6D6),
-        sub = Color(0xFFB8A88E),
-        line = Color(0x40E8C99A),
-        track = Color(0x4DE8C99A),
-        card = Color(0xFF201812),
-        sheet = Color(0xF5201812),
-        glass = Color(0x2EE8C99A),
-        glassBorder = Color(0x47E8C99A),
-        sheen = Color(0x2AE8C99A),
+    // نئومورفیک: سطح همرنگ پس‌زمینه با لبهٔ روشن — بیرون‌زدگی نرم (Soft UI)
+    UiSkinMode.NEUMORPH -> if (isDark) copy(
+        bg = Color(0xFF262A33),
+        ink = Color(0xFFE6EAF2),
+        sub = Color(0xFF9AA3B2),
+        line = Color(0xFF3A404D),
+        track = Color(0xFF3A404D),
+        card = Color(0xFF262A33),
+        sheet = Color(0xFF262A33),
+        glass = Color(0xFF262A33),
+        glassBorder = Color(0xFF3F4654),
+        sheen = Color.White.copy(alpha = 0.08f),
         scrim = Color.Black.copy(alpha = 0.65f)
     ) else copy(
-        bg = Color(0xFFEFE6D8),
-        ink = Color(0xFF2B2417),
-        sub = Color(0xFF6B5D4A),
-        line = Color(0xFFDCCEB8),
-        track = Color(0xFFCBBB9F),
-        card = Color(0xFFFBF5EA),
-        sheet = Color(0xFFF9F2E5),
-        glass = Color(0xF2F9F2E5),
-        glassBorder = Color(0xFFE3D6C0),
-        sheen = Color(0x55FFFFFF),
-        scrim = Color.Black.copy(alpha = 0.32f)
+        bg = Color(0xFFE4E9F2),
+        ink = Color(0xFF2D3644),
+        sub = Color(0xFF6A7482),
+        line = Color(0xFFC8CDD8),
+        track = Color(0xFFC8CDD8),
+        card = Color(0xFFE4E9F2),
+        sheet = Color(0xFFE4E9F2),
+        glass = Color(0xFFE4E9F2),
+        glassBorder = Color(0xFFFFFFFF),
+        sheen = Color.White.copy(alpha = 0.55f),
+        scrim = Color.Black.copy(alpha = 0.42f)
     )
-    // شیشه‌ای — همان پالت پایه
     else -> this
 }

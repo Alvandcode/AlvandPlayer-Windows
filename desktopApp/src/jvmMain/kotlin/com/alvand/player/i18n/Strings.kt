@@ -38,7 +38,7 @@ data class Strings(
     val skinLabel: String,
     val skinGlass: String,
     val skinFlat: String,
-    val skinPaper: String,
+    val skinNeumorph: String,
 
     // ---- کتابخانه ----
     val navLibrary: String,        // strings.xml اندروید
@@ -298,7 +298,7 @@ data class Strings(
 
     fun skinName(id: Int): String = when (id) {
         1 -> skinFlat
-        2 -> skinPaper
+        2 -> skinNeumorph
         else -> skinGlass
     }
 
@@ -332,9 +332,9 @@ val StringsEn = Strings(
     accentEmber = "Ember",
     accentMidnight = "Midnight Neon",
     skinLabel = "UI Skin",
-    skinGlass = "Glass",
+    skinGlass = "Liquid Glass",
     skinFlat = "Flat",
-    skinPaper = "Paper",
+    skinNeumorph = "Neumorphism",
 
     navLibrary = "Library",
     settings = "Settings",
@@ -572,9 +572,9 @@ val StringsFa = Strings(
     accentEmber = "آتش",
     accentMidnight = "نئون نیمه‌شب",
     skinLabel = "پوستهٔ برنامه",
-    skinGlass = "شیشه‌ای",
+    skinGlass = "شیشه‌مایع",
     skinFlat = "تخت",
-    skinPaper = "کاغذی",
+    skinNeumorph = "نئومورفیک",
 
     navLibrary = "کتابخانه",
     settings = "تنظیمات",
