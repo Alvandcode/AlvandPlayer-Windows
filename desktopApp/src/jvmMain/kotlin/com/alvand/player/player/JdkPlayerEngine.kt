@@ -206,8 +206,16 @@ class JdkPlayerEngine(
         }
         // اگر نخ پخش از قبل مرده است (مثلاً بعد از pause) دوباره راه‌اندازی می‌شود
         if (pumpThread?.isAlive != true) startPumpThread()
-        withContext(Dispatchers.IO) {
-            if (!out.isOpen.get()) out.start()
+        // باز شدن خط صدا می‌تواند شکست بخورد (فرمت پشتیبانی‌نشده در میکسر ویندوز
+        // مثل FLAC با نرخ/بیت غیرمعمول) — بدون این runCatching استثنا تا
+        // setQueue بالا می‌رفت و دیالوگ خطای کرش (Uncaught Exception) می‌آمد.
+        val opened = withContext(Dispatchers.IO) {
+            if (out.isOpen.get()) true else runCatching { out.start() }.isSuccess
+        }
+        if (!opened) {
+            _state.value = _state.value.copy(error = "output-failed", isPlaying = false)
+            maybeSkipOnError()
+            return
         }
         _state.value = _state.value.copy(isPlaying = true, error = null)
         errorPolicy.onPlayingStarted()

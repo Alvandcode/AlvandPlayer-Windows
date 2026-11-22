@@ -55,6 +55,7 @@ fun Sidebar(
     miniTitle: String?,
     miniArtist: String?,
     miniPlaying: Boolean,
+    miniError: String? = null,
     onMiniClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -101,6 +102,7 @@ fun Sidebar(
                 title = miniTitle,
                 artist = miniArtist.orEmpty(),
                 isPlaying = miniPlaying,
+                error = miniError,
                 onClick = onMiniClick
             )
         }
@@ -159,6 +161,7 @@ private fun MiniNowCard(
     title: String,
     artist: String,
     isPlaying: Boolean,
+    error: String? = null,
     onClick: () -> Unit
 ) {
     val pal = LocalAP.current
@@ -188,6 +191,18 @@ private fun MiniNowCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
+            if (error != null) {
+                // خطاهای موتور قبلاً کاملاً بی‌صدا بودند؛ کاربر نمی‌فهمید چرا
+                // پخش نمی‌شود. حالا پیام صادقانه زیر کارت نمایش داده می‌شود.
+                Text(
+                    com.alvand.player.i18n.LocalStrings.current.playError,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color(0xFFB3261E),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
         MiniBars(color = pal.sub, isPlaying = isPlaying)
     }

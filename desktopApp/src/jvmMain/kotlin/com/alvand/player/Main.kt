@@ -885,6 +885,7 @@ private fun AlvandApp(
                     miniTitle = engineState.current?.title,
                     miniArtist = engineState.current?.artist,
                     miniPlaying = engineState.isPlaying,
+                    miniError = engineState.error,
                     onMiniClick = { screen = Screen.VISUALIZER },
 
                     query = searchQuery,

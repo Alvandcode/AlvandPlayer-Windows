@@ -41,6 +41,7 @@ fun AppShell(
     miniTitle: String?,
     miniArtist: String?,
     miniPlaying: Boolean,
+    miniError: String? = null,
     onMiniClick: () -> Unit,
 
     // نوار جستجو
@@ -95,6 +96,7 @@ fun AppShell(
                 miniTitle = miniTitle,
                 miniArtist = miniArtist,
                 miniPlaying = miniPlaying,
+                miniError = miniError,
                 onMiniClick = onMiniClick
             )
 
