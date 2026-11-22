@@ -960,7 +960,28 @@ private fun AlvandApp(
 
                             Screen.RADIO -> RadioPage(
                                 songs = librarySongs,
-                                onPlaySongs = playSongs
+                                onPlaySongs = playSongs,
+                                onPlayStation = { station ->
+                                    coroutineScope.launch {
+                                        engine.setQueue(
+                                            listOf(
+                                                PlayableItem(
+                                                    id = stableStationId(station.url),
+                                                    title = if (settings.current.isPersian) station.nameFa else station.name,
+                                                    artist = station.genre,
+                                                    album = "Radio",
+                                                    uri = station.url,
+                                                    isRemote = true,
+                                                    mimeHint = "audio/mpeg"
+                                                )
+                                            ),
+                                            0,
+                                            autoPlay = true
+                                        )
+                                    }
+                                },
+                                currentIsRemote = engineState.current?.isRemote == true,
+                                currentStationUrl = engineState.current?.uri
                             )
 
                             Screen.EQUALIZER -> EqualizerPage(
@@ -1173,6 +1194,10 @@ private fun AlvandApp(
     }
 }
 }
+
+/** شناسهٔ پایدار ایستگاه رادیو بر پایهٔ URL — برای id آیتم صف */
+private fun stableStationId(url: String): Long =
+    (url.hashCode().toLong() shl 32) or (url.length.toLong() and 0xFFFF)
 
 /** تبدیل آیتم صف به مدل آهنگ برای ثبت تاریخچهٔ پخش */
 private fun com.alvand.player.player.PlayableItem.toLibrarySong(): Song = Song(

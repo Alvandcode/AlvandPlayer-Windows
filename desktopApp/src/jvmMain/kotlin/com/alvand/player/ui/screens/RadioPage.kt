@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -57,6 +59,9 @@ import com.alvand.player.ui.theme.LocalAP
 fun RadioPage(
     songs: List<Song>,
     onPlaySongs: (List<Song>) -> Unit,
+    onPlayStation: (OnlineStation) -> Unit = {},
+    currentIsRemote: Boolean = false,
+    currentStationUrl: String? = null,
     modifier: Modifier = Modifier
 ) {
     val s = LocalStrings.current
@@ -78,6 +83,28 @@ fun RadioPage(
             fontWeight = FontWeight.ExtraBold,
             color = pal.ink
         )
+
+        // ---- ایستگاه‌های آنلاین ----
+        Text(
+            s.onlineStations,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            color = pal.ink
+        )
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            OnlineStations.all.forEach { station ->
+                val isCurrent = currentIsRemote && currentStationUrl == station.url
+                OnlineStationCard(
+                    station = station,
+                    isPersian = s.language == "fa",
+                    isCurrent = isCurrent,
+                    onClick = { onPlayStation(station) }
+                )
+            }
+        }
 
         RadioNotice(text = s.radioEmpty)
 
@@ -193,5 +220,95 @@ private fun StationCard(
             fontSize = 11.sp,
             color = pal.sub
         )
+    }
+}
+
+/**
+ * کارت ایستگاه آنلاین — رنگ اختصاصی هر ایستگاه، نشانگر «زنده»، و حالت انتخاب‌شده.
+ * کلیک ⇒ پخش مستقیم استریم MP3 با موتور پخش (HttpStreamDecoder).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun OnlineStationCard(
+    station: OnlineStation,
+    isPersian: Boolean,
+    isCurrent: Boolean,
+    onClick: () -> Unit
+) {
+    val pal = LocalAP.current
+    val s = LocalStrings.current
+    val accentColor = Color(station.color)
+    Column(
+        Modifier
+            .width(170.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (isCurrent) accentColor.copy(alpha = 0.22f) else pal.glass)
+            .clickable(onClick = onClick)
+            .padding(12.dp)
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(Brush.linearGradient(listOf(accentColor, accentColor.copy(alpha = 0.55f)))),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                Icons.Filled.Radio,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(28.dp)
+            )
+            // نشان «زنده» گوشهٔ بالا
+            Row(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(6.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color.Black.copy(alpha = 0.45f))
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Box(
+                    Modifier
+                        .size(6.dp)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(if (isCurrent) Color(0xFF4ADE80) else Color.White.copy(alpha = 0.7f))
+                )
+                Text(
+                    s.radioLive,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            if (isPersian) station.nameFa else station.name,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = pal.ink,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            if (isPersian) station.genreFa else station.genre,
+            fontSize = 11.sp,
+            color = pal.sub,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        if (isCurrent) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                s.radioPlayingNow,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Medium,
+                color = accentColor
+            )
+        }
     }
 }

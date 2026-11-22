@@ -218,7 +218,10 @@ object DecoderFactory {
     }
 
     fun create(uri: String, mimeHint: String? = null): AudioDecoder? {
-        if (uri.startsWith("https://", ignoreCase = true)) return null   // در milestone 3b
+        // استریم زندهٔ رادیوی اینترنتی (http/https) — فقط MP3 در این نسخه
+        if (uri.startsWith("http://", true) || uri.startsWith("https://", true)) {
+            return HttpStreamDecoder.tryCreate(uri, mimeHint)
+        }
         val file = File(uri)
         if (!file.isFile) return null
         val ext = file.extension.lowercase()

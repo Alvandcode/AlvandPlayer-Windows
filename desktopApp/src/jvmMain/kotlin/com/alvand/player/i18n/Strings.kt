@@ -111,6 +111,9 @@ data class Strings(
     val newReleases: String,
     val featuredPlaylists: String,
     val radioEmpty: String,
+    val onlineStations: String,   // windows-only
+    val radioLive: String,        // windows-only
+    val radioPlayingNow: String,  // windows-only
     val discoverEmpty: String,
     val searchNoResults: String,
     val volumeLabel: String,
@@ -335,7 +338,10 @@ val StringsEn = Strings(
     charts = "Charts",
     newReleases = "New Releases",
     featuredPlaylists = "Featured Playlists",
-    radioEmpty = "Radio needs streaming, and this player only plays your own files — so there are no stations here yet.",
+    radioEmpty = "Pick any station above — playback needs internet. If a station does not connect, try another or check your network.",
+    onlineStations = "Online stations",
+    radioLive = "Live",
+    radioPlayingNow = "Playing radio…",
     discoverEmpty = "Charts need an online service, which is not connected.",
     searchNoResults = "No results",
     volumeLabel = "Volume",
@@ -541,7 +547,10 @@ val StringsFa = Strings(
     charts = "چارت‌ها",
     newReleases = "تازه‌ها",
     featuredPlaylists = "پلی‌لیست‌های منتخب",
-    radioEmpty = "رادیو به استریم نیاز دارد و این پخش‌کننده فقط فایل‌های خودتان را پخش می‌کند — پس هنوز ایستگاهی اینجا نیست.",
+    radioEmpty = "هر ایستگاه را انتخاب کنید — پخش به اینترنت نیاز دارد. اگر ایستگاهی وصل نشد، ایستگاه دیگری را امتحان کنید یا شبکه را بررسی کنید.",
+    onlineStations = "ایستگاه‌های آنلاین",
+    radioLive = "زنده",
+    radioPlayingNow = "در حال پخش رادیو…",
     discoverEmpty = "چارت‌ها به سرویس آنلاین نیاز دارند که وصل نیست.",
     searchNoResults = "نتیجه‌ای نیست",
     volumeLabel = "ولوم",
