@@ -35,6 +35,10 @@ data class Strings(
     val accentMatcha: String,
     val accentEmber: String,
     val accentMidnight: String,
+    val skinLabel: String,
+    val skinGlass: String,
+    val skinFlat: String,
+    val skinPaper: String,
 
     // ---- کتابخانه ----
     val navLibrary: String,        // strings.xml اندروید
@@ -292,6 +296,12 @@ data class Strings(
         else -> vizRing
     }
 
+    fun skinName(id: Int): String = when (id) {
+        1 -> skinFlat
+        2 -> skinPaper
+        else -> skinGlass
+    }
+
     fun themeName(mode: Int): String = when (mode) {
         1 -> themeLight
         2 -> themeDark
@@ -321,6 +331,10 @@ val StringsEn = Strings(
     accentMatcha = "Matcha",
     accentEmber = "Ember",
     accentMidnight = "Midnight Neon",
+    skinLabel = "UI Skin",
+    skinGlass = "Glass",
+    skinFlat = "Flat",
+    skinPaper = "Paper",
 
     navLibrary = "Library",
     settings = "Settings",
@@ -557,6 +571,10 @@ val StringsFa = Strings(
     accentMatcha = "ماچا",
     accentEmber = "آتش",
     accentMidnight = "نئون نیمه‌شب",
+    skinLabel = "پوستهٔ برنامه",
+    skinGlass = "شیشه‌ای",
+    skinFlat = "تخت",
+    skinPaper = "کاغذی",
 
     navLibrary = "کتابخانه",
     settings = "تنظیمات",

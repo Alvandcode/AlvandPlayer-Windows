@@ -13,6 +13,7 @@ import com.alvand.player.theme.AccentThemes
 import com.alvand.player.theme.DarkPalette
 import com.alvand.player.theme.LightPalette
 import com.alvand.player.theme.accentThemeAt
+import com.alvand.player.theme.skinned
 import com.alvand.player.theme.tintedWith
 
 /** پالت فعال در درخت Compose */
@@ -48,11 +49,12 @@ val BaseScheme = lightColorScheme(
 fun AlvandTheme(
     darkTheme: Boolean = false,
     accentThemeId: Int = 0,
+    uiSkinId: Int = 0,
     content: @Composable () -> Unit
 ) {
     val accentTheme: AccentTheme = remember(accentThemeId) { accentThemeAt(accentThemeId) }
     val base = if (darkTheme) DarkPalette else LightPalette
-    val pal = base.tintedWith(accentTheme, darkTheme)
+    val pal = base.skinned(uiSkinId).tintedWith(accentTheme, darkTheme)
     val accent = accentTheme.accent(darkTheme)
 
     val onAccent = if (darkTheme) Color(0xFF0C0C10) else Color.White

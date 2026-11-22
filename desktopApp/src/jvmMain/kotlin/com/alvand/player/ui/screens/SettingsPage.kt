@@ -43,6 +43,7 @@ import com.alvand.player.data.ThemeMode
 import com.alvand.player.i18n.LocalStrings
 import com.alvand.player.player.AudioOutputs
 import com.alvand.player.theme.AccentThemes
+import com.alvand.player.theme.UiSkins
 import com.alvand.player.ui.components.SelectChip
 import com.alvand.player.ui.icons.Audiotrack
 import com.alvand.player.ui.icons.Keyboard
@@ -66,6 +67,7 @@ fun SettingsPage(
     onVolumeChange: (Float) -> Unit,
     onThemeModeChange: (Int) -> Unit,
     onAccentChange: (Int) -> Unit,
+    onSkinChange: (Int) -> Unit = {},
     onToggleLanguage: () -> Unit,
     onToggleOnlineLyrics: () -> Unit,
     onTogglePerformance: () -> Unit,
@@ -192,6 +194,22 @@ fun SettingsPage(
                         selected = settings.accentTheme == t.id,
                         dotColor = t.accent(pal.isDark),
                         onClick = { onAccentChange(t.id) }
+                    )
+                }
+            }
+
+            // پوستهٔ یوآی — شخصیت سط‌ها: شیشه‌ای / تخت / کاغذی
+            Text(s.skinLabel, fontSize = 13.sp, color = pal.sub, modifier = Modifier.padding(top = 10.dp))
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                UiSkins.forEach { sk ->
+                    SelectChip(
+                        label = s.skinName(sk.id),
+                        selected = settings.uiSkin == sk.id,
+                        dotColor = sk.swatch(pal.isDark),
+                        onClick = { onSkinChange(sk.id) }
                     )
                 }
             }

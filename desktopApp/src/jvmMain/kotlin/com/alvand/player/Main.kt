@@ -774,7 +774,7 @@ private fun AlvandApp(
         LocalLayoutDirection provides
             if (state.isPersian) LayoutDirection.Rtl else LayoutDirection.Ltr
     ) {
-        AlvandTheme(darkTheme = isDark, accentThemeId = state.accentTheme) {
+        AlvandTheme(darkTheme = isDark, accentThemeId = state.accentTheme, uiSkinId = state.uiSkin) {
             val pal = LocalAP.current
 
             // در هر اجرا، درایوهای قابل‌دسترس به‌جز C هم به ریشه‌ها اضافه می‌شوند تا
@@ -1032,6 +1032,7 @@ private fun AlvandApp(
                                 onVolumeChange = { volumeLevel = it.coerceIn(0f, 1f) },
                                 onThemeModeChange = settings::setThemeMode,
                                 onAccentChange = settings::setAccentTheme,
+                                onSkinChange = settings::setUiSkin,
                                 onToggleLanguage = {
                                     settings.setLanguage(if (state.isPersian) "en" else "fa")
                                 },

@@ -66,6 +66,8 @@ class SettingsStore(
                 customStations = props.getProperty("custom_stations")?.takeIf { it.isNotBlank() } ?: "",
                 vizStyle = props.getProperty("viz_style")?.toIntOrNull()
                     ?.coerceIn(0, com.alvand.player.ui.screens.VisualizerStyles.COUNT - 1) ?: 0,
+                uiSkin = props.getProperty("ui_skin")?.toIntOrNull()
+                    ?.coerceIn(0, com.alvand.player.data.UiSkinMode.COUNT - 1) ?: 0,
             )
         }.getOrElse { error ->
             // رفتار عمدی: فایل تنظیمات خراب یعنی برگشت به پیش‌فرض‌ها.
@@ -95,6 +97,7 @@ class SettingsStore(
             setProperty("window_geom", s.windowGeom)
             setProperty("custom_stations", s.customStations)
             setProperty("viz_style", s.vizStyle.toString())
+            setProperty("ui_skin", s.uiSkin.toString())
             s.backgroundPath?.let { setProperty("background_uri", it) }
         }
 
@@ -200,6 +203,9 @@ class SettingsStore(
 
     /** سبک افکت ویژوالایزر */
     fun setVizStyle(style: Int) = update { it.copy(vizStyle = style.coerceIn(0, 14)) }
+
+    /** پوستهٔ یوآی */
+    fun setUiSkin(skin: Int) = update { it.copy(uiSkin = skin.coerceIn(0, UiSkinMode.COUNT - 1)) }
     /** اسنپ‌شات صف playback — ذخیره و بازesti بین اجراها */
     fun setQueueSnapshot(snapshot: String) = update { it.copy(queueSnapshot = snapshot) }
 
@@ -244,6 +250,8 @@ data class AppSettings(
     val customStations: String = "",
     /** سبک افکت ویژوالایزر (۰..۱۴) */
     val vizStyle: Int = 0,
+    /** پوستهٔ یوآی: شیشه‌ای/تخت/کاغذی */
+    val uiSkin: Int = 0,
 ) {
     val isPersian: Boolean get() = com.alvand.player.data.AppLocale.normalize(language) == "fa"
 

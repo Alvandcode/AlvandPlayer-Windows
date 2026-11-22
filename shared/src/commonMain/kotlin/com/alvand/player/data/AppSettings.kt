@@ -7,6 +7,14 @@ object ThemeMode {
     const val DARK = 2
 }
 
+/** پوستهٔ یوآی: ۰=شیشه‌ای (پیش‌فرض)، ۱=تخت/مات، ۲=کاغذی/استودیویی */
+object UiSkinMode {
+    const val GLASS = 0
+    const val FLAT = 1
+    const val PAPER = 2
+    const val COUNT = 3
+}
+
 /** تم رنگی: ۰=مینیمال، ۱=سلطنتی، ۲=غروب، ۳=اقیانوس، ۴..۱۱=سبک‌های ترند */
 object AccentThemeMode {
     const val MONO = 0
