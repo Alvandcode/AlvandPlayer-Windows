@@ -64,6 +64,8 @@ class SettingsStore(
                     ?.toBooleanStrictOrNull() ?: true,
                 windowGeom = props.getProperty("window_geom")?.takeIf { it.isNotBlank() } ?: "",
                 customStations = props.getProperty("custom_stations")?.takeIf { it.isNotBlank() } ?: "",
+                vizStyle = props.getProperty("viz_style")?.toIntOrNull()
+                    ?.coerceIn(0, com.alvand.player.ui.screens.VisualizerStyles.COUNT - 1) ?: 0,
             )
         }.getOrElse { error ->
             // رفتار عمدی: فایل تنظیمات خراب یعنی برگشت به پیش‌فرض‌ها.
@@ -92,6 +94,7 @@ class SettingsStore(
             setProperty("visualizer_enabled", s.visualizerEnabled.toString())
             setProperty("window_geom", s.windowGeom)
             setProperty("custom_stations", s.customStations)
+            setProperty("viz_style", s.vizStyle.toString())
             s.backgroundPath?.let { setProperty("background_uri", it) }
         }
 
@@ -194,6 +197,9 @@ class SettingsStore(
         val kept = customStations().filter { it.second != url }
         update { it.copy(customStations = kept.joinToString(";") { (n, u) -> "$n|$u" }) }
     }
+
+    /** سبک افکت ویژوالایزر */
+    fun setVizStyle(style: Int) = update { it.copy(vizStyle = style.coerceIn(0, 14)) }
     /** اسنپ‌شات صف playback — ذخیره و بازesti بین اجراها */
     fun setQueueSnapshot(snapshot: String) = update { it.copy(queueSnapshot = snapshot) }
 
@@ -236,6 +242,8 @@ data class AppSettings(
     val windowGeom: String = "",
     /** ایستگاه‌های رادیویی دلخواه کاربر — «name|url» با جداکنندهٔ «؛» */
     val customStations: String = "",
+    /** سبک افکت ویژوالایزر (۰..۱۴) */
+    val vizStyle: Int = 0,
 ) {
     val isPersian: Boolean get() = com.alvand.player.data.AppLocale.normalize(language) == "fa"
 

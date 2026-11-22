@@ -56,6 +56,71 @@ val AccentThemes: List<AccentTheme> = listOf(
         dark = Color(0xFF67E8F9),
         lightDeep = Color(0xFF04222C),
         darkDeep = Color(0xFF031B23)
+    ),
+    // ---- سبک‌های ترند (windows-only) ----
+    // سایبرپانک — نئون سرخابی، پس‌زمینهٔ بنفش‌تیرهٔ برق‌دار
+    AccentTheme(
+        id = AccentThemeMode.CYBER,
+        light = Color(0xFFD3188C),
+        dark = Color(0xFFFF2E97),
+        lightDeep = Color(0xFF2A0A2E),
+        darkDeep = Color(0xFF18051E)
+    ),
+    // توکیو نایت — نیلی/بنفش شبانه (پالت محبوب توسعه‌دهنده‌ها)
+    AccentTheme(
+        id = AccentThemeMode.TOKYO,
+        light = Color(0xFF565F89),
+        dark = Color(0xFF7C87FF),
+        lightDeep = Color(0xFF1A1B2E),
+        darkDeep = Color(0xFF16161F)
+    ),
+    // شفق قطبی — سبز-فیروزه‌ای مرواریدی
+    AccentTheme(
+        id = AccentThemeMode.AURORA,
+        light = Color(0xFF0E9F6E),
+        dark = Color(0xFF5EEAD4),
+        lightDeep = Color(0xFF04231D),
+        darkDeep = Color(0xFF031A16)
+    ),
+    // نورد — یخی سرد و آرام
+    AccentTheme(
+        id = AccentThemeMode.NORD,
+        light = Color(0xFF4C7FA1),
+        dark = Color(0xFF88C0D0),
+        lightDeep = Color(0xFF2E3440),
+        darkDeep = Color(0xFF21262F)
+    ),
+    // رزگلد — طلایی-صورتی گرم و لوکس
+    AccentTheme(
+        id = AccentThemeMode.ROSE,
+        light = Color(0xFFB76E79),
+        dark = Color(0xFFF3B0C3),
+        lightDeep = Color(0xFF3A1520),
+        darkDeep = Color(0xFF2B0F18)
+    ),
+    // ماچا — سبز چای آرام‌بخش
+    AccentTheme(
+        id = AccentThemeMode.MATCHA,
+        light = Color(0xFF5B8C51),
+        dark = Color(0xFFA3D9A5),
+        lightDeep = Color(0xFF1D2E18),
+        darkDeep = Color(0xFF152216)
+    ),
+    // جمره/آتش — سرخ-نارنجی گداخته
+    AccentTheme(
+        id = AccentThemeMode.EMBER,
+        light = Color(0xFFC2410C),
+        dark = Color(0xFFF97316),
+        lightDeep = Color(0xFF2E0D04),
+        darkDeep = Color(0xFF1F0903)
+    ),
+    // نئون نیمه‌شب — آبی الکتریکی
+    AccentTheme(
+        id = AccentThemeMode.MIDNIGHT,
+        light = Color(0xFF1D4ED8),
+        dark = Color(0xFF60A5FA),
+        lightDeep = Color(0xFF0B1226),
+        darkDeep = Color(0xFF080D1C)
     )
 )
 

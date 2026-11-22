@@ -12,6 +12,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -56,11 +58,14 @@ import com.alvand.player.ui.theme.LocalAP
  * بار در ثانیه تازه‌اش می‌کند.
  */
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 fun VisualizerPage(
     state: EngineState,
     accent: Color,
     visualizerEnabled: Boolean,
     onToggleVisualizer: () -> Unit,
+    style: Int = VisualizerStyles.RING,
+    onStyleChange: (Int) -> Unit = {},
     liked: Boolean,
     onToggleLike: () -> Unit,
     onTogglePlay: () -> Unit,
@@ -74,6 +79,7 @@ fun VisualizerPage(
     val pal = LocalAP.current
     val s = LocalStrings.current
     val current = state.current
+    val vizTime = rememberVizTime()
 
     // یک انیمیشن آرام برای چرخش حلقه، حتی وقتی ساکن است
     val transition = rememberInfiniteTransition(label = "vizRing")
@@ -109,6 +115,20 @@ fun VisualizerPage(
             SelectChip(s.vizEnable, visualizerEnabled, onClick = onToggleVisualizer)
         }
 
+        // انتخاب سبک افکت — ۱۵ مدل روی همین دادهٔ واقعی طیف
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            (0 until VisualizerStyles.COUNT).forEach { id ->
+                SelectChip(
+                    label = s.vizStyleName(id),
+                    selected = style == id,
+                    onClick = { onStyleChange(id) }
+                )
+            }
+        }
+
         // حلقهٔ طیف دور دایرهٔ وسط — قلب ویژوالایزر
         Box(
             Modifier
@@ -117,50 +137,7 @@ fun VisualizerPage(
             contentAlignment = Alignment.Center
         ) {
             Canvas(Modifier.fillMaxSize()) {
-                val center = Offset(size.width / 2f, size.height / 2f)
-                val maxRadius = minOf(size.width, size.height) / 2f - 12.dp.toPx()
-
-                // یک حلقهٔ نازکِ پایه (پس‌زمینهٔ ملایم)
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        listOf(accent.copy(alpha = 0.10f), Color.Transparent),
-                        center = center,
-                        radius = maxRadius
-                    ),
-                    radius = maxRadius,
-                    center = center
-                )
-                drawCircle(
-                    color = accent.copy(alpha = 0.35f),
-                    radius = maxRadius - 18.dp.toPx(),
-                    center = center,
-                    style = Stroke(width = 1.dp.toPx())
-                )
-
-                // میله‌های طیف دور حلقه
-                val n = bars.size
-                val inner = maxRadius - 30.dp.toPx()
-                for (i in 0 until n) {
-                    val amp = (bars[i] * (if (visualizerEnabled) 1f else 0f)).coerceIn(0f, 1f)
-                    val angle = (i.toFloat() / n) * 2f * Math.PI.toFloat()
-                    val h = amp * 24.dp.toPx()
-                    val mid = inner - h / 2f
-                    val x = center.x + (mid * kotlin.math.cos(angle))
-                    val y = center.y + (mid * kotlin.math.sin(angle))
-                    drawLine(
-                        brush = Brush.horizontalGradient(listOf(accent, accent.copy(alpha = 0.35f))),
-                        start = Offset(
-                            x - 2f * kotlin.math.cos(angle),
-                            y - 2f * kotlin.math.sin(angle)
-                        ),
-                        end = Offset(
-                            x + h * kotlin.math.cos(angle),
-                            y + h * kotlin.math.sin(angle)
-                        ),
-                        strokeWidth = 3.dp.toPx(),
-                        cap = StrokeCap.Round
-                    )
-                }
+                drawVisualizer(style, bars, accent, visualizerEnabled, vizTime)
             }
 
             // دایرهٔ وسط با کاور آهنگ (به‌جای حرف A)

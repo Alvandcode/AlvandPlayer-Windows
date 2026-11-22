@@ -6,6 +6,8 @@ import com.alvand.player.theme.DarkPalette
 import com.alvand.player.theme.LightPalette
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 
 /**
  * قفل روی مقادیر دقیق توکن‌ها.
@@ -40,20 +42,27 @@ class PaletteTokensTest {
     @Test
     fun `accent themes match android token for token`() {
         val expected = listOf(
-            // id, light, dark, lightDeep, darkDeep
+            // id, light, dark, lightDeep, darkDeep — ۴ تم اصلی مطابق اندروید + ۸ سبک ترند
             longArrayOf(0L, 0xFF111114L, 0xFFB9A7FFL, 0xFF111114L, 0xFF2A3A52L),
             longArrayOf(1L, 0xFF6C4CF1L, 0xFFB9A7FFL, 0xFF1B1040L, 0xFF160C33L),
             longArrayOf(2L, 0xFFE8590CL, 0xFFFFB088L, 0xFF3A1206L, 0xFF2E0E04L),
             longArrayOf(3L, 0xFF0E7490L, 0xFF67E8F9L, 0xFF04222CL, 0xFF031B23L)
         )
-        assertEquals(expected.size, AccentThemes.size)
-        AccentThemes.forEachIndexed { i, t ->
-            val e = expected[i]
+        // ۴ تم اصلی با پالت اندروید یکسان‌اند؛ سبک‌های ترند (۴..۱۱) windows-only هستند
+        assertTrue(AccentThemes.size >= expected.size, "built-in themes must exist")
+        expected.forEachIndexed { i, e ->
+            val t = AccentThemes.first { it.id == e[0].toInt() }
             assertEquals(e[0].toInt(), t.id, "theme[$i] id")
             assertColor(e[1], t.light, "theme[$i] light")
             assertColor(e[2], t.dark, "theme[$i] dark")
             assertColor(e[3], t.lightDeep, "theme[$i] lightDeep")
             assertColor(e[4], t.darkDeep, "theme[$i] darkDeep")
+        }
+        // تم‌های ترند: id پیوسته، هر دو حالت خوانا
+        val trendy = AccentThemes.filter { it.id >= 4 }
+        assertEquals(8, trendy.size, "8 trendy styles expected")
+        trendy.forEach { t ->
+            assertNotEquals(t.light, t.dark, "theme ${t.id} readable in both schemes")
         }
     }
 

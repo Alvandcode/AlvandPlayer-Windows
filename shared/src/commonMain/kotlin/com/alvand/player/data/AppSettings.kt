@@ -7,11 +7,19 @@ object ThemeMode {
     const val DARK = 2
 }
 
-/** تم رنگی: ۰=مینیمال، ۱=سلطنتی، ۲=غروب، ۳=اقیانوس */
+/** تم رنگی: ۰=مینیمال، ۱=سلطنتی، ۲=غروب، ۳=اقیانوس، ۴..۱۱=سبک‌های ترند */
 object AccentThemeMode {
     const val MONO = 0
     const val ROYAL = 1
     const val SUNSET = 2
     const val OCEAN = 3
-    const val COUNT = 4
+    const val CYBER = 4      // Cyberpunk Neon — نئون سرخابی/فیروزه‌ای روی تیره
+    const val TOKYO = 5      // Tokyo Night — بنفش/نیلی شبانهٔ توکیو
+    const val AURORA = 6     // Aurora — سبز-فیروزه‌ای شفق قطبی
+    const val NORD = 7       // Nord — یخیِ سردِ پالت Nord
+    const val ROSE = 8       // Rose Gold — طلایی-صورتی گرم
+    const val MATCHA = 9     // Matcha — سبز چای ملایم
+    const val EMBER = 10     // Ember — آتشِ سرخ-نارنجی تیره
+    const val MIDNIGHT = 11  // Midnight Neon — آبی الکتریکی نیمه‌شب
+    const val COUNT = 12
 }

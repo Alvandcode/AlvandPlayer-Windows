@@ -30,7 +30,7 @@ class AccentThemeTest {
     @Test
     fun `colored themes are not mono and readable in both schemes`() {
         val colored = AccentThemes.filter { it.id != AccentThemeMode.MONO }
-        assertEquals(3, colored.size)
+        assertEquals(AccentThemeMode.COUNT - 1, colored.size)
         colored.forEach { t ->
             assertTrue(t.isColored, "${t.id} should be colored")
             // رنگ روشن باید تیره باشد و برعکس، وگرنه در یکی از حالت‌ها ناخواناست

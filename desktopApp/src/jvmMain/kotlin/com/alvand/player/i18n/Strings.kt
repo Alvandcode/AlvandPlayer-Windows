@@ -27,6 +27,14 @@ data class Strings(
     val accentRoyal: String,
     val accentSunset: String,
     val accentOcean: String,
+    val accentCyber: String,
+    val accentTokyo: String,
+    val accentAurora: String,
+    val accentNord: String,
+    val accentRose: String,
+    val accentMatcha: String,
+    val accentEmber: String,
+    val accentMidnight: String,
 
     // ---- کتابخانه ----
     val navLibrary: String,        // strings.xml اندروید
@@ -118,6 +126,22 @@ data class Strings(
     val stationName: String,      // windows-only
     val stationUrl: String,       // windows-only
     val add: String,              // windows-only
+    // ---- افکت‌های ویژوالایزر (windows-only) ----
+    val vizRing: String,
+    val vizBars: String,
+    val vizMirror: String,
+    val vizWave: String,
+    val vizPulse: String,
+    val vizFire: String,
+    val vizBubbles: String,
+    val vizOrbit: String,
+    val vizHex: String,
+    val vizSkyline: String,
+    val vizRibbon: String,
+    val vizStarburst: String,
+    val vizLedGrid: String,
+    val vizScope: String,
+    val vizCascade: String,
     val discoverEmpty: String,
     val searchNoResults: String,
     val volumeLabel: String,
@@ -239,7 +263,33 @@ data class Strings(
         1 -> accentRoyal
         2 -> accentSunset
         3 -> accentOcean
+        4 -> accentCyber
+        5 -> accentTokyo
+        6 -> accentAurora
+        7 -> accentNord
+        8 -> accentRose
+        9 -> accentMatcha
+        10 -> accentEmber
+        11 -> accentMidnight
         else -> accentMono
+    }
+
+    fun vizStyleName(id: Int): String = when (id) {
+        1 -> vizBars
+        2 -> vizMirror
+        3 -> vizWave
+        4 -> vizPulse
+        5 -> vizFire
+        6 -> vizBubbles
+        7 -> vizOrbit
+        8 -> vizHex
+        9 -> vizSkyline
+        10 -> vizRibbon
+        11 -> vizStarburst
+        12 -> vizLedGrid
+        13 -> vizScope
+        14 -> vizCascade
+        else -> vizRing
     }
 
     fun themeName(mode: Int): String = when (mode) {
@@ -263,6 +313,14 @@ val StringsEn = Strings(
     accentRoyal = "Royal",
     accentSunset = "Sunset",
     accentOcean = "Ocean",
+    accentCyber = "Cyberpunk",
+    accentTokyo = "Tokyo Night",
+    accentAurora = "Aurora",
+    accentNord = "Nord",
+    accentRose = "Rose Gold",
+    accentMatcha = "Matcha",
+    accentEmber = "Ember",
+    accentMidnight = "Midnight Neon",
 
     navLibrary = "Library",
     settings = "Settings",
@@ -350,6 +408,21 @@ val StringsEn = Strings(
     stationName = "Station name (e.g. Radio Javan)",
     stationUrl = "Stream URL (http…, MP3)",
     add = "Add",
+    vizRing = "Ring",
+    vizBars = "Bars",
+    vizMirror = "Mirror",
+    vizWave = "Wave",
+    vizPulse = "Pulse",
+    vizFire = "Fire",
+    vizBubbles = "Bubbles",
+    vizOrbit = "Orbit",
+    vizHex = "Hexagon",
+    vizSkyline = "Skyline",
+    vizRibbon = "Ribbon",
+    vizStarburst = "Starburst",
+    vizLedGrid = "LED Grid",
+    vizScope = "Oscilloscope",
+    vizCascade = "Cascade",
     discoverEmpty = "Charts need an online service, which is not connected.",
     searchNoResults = "No results",
     volumeLabel = "Volume",
@@ -476,6 +549,14 @@ val StringsFa = Strings(
     accentRoyal = "سلطنتی",
     accentSunset = "غروب",
     accentOcean = "اقیانوس",
+    accentCyber = "سایبرپانک",
+    accentTokyo = "شب توکیو",
+    accentAurora = "شفق قطبی",
+    accentNord = "نورد (یخی)",
+    accentRose = "رزگلد",
+    accentMatcha = "ماچا",
+    accentEmber = "آتش",
+    accentMidnight = "نئون نیمه‌شب",
 
     navLibrary = "کتابخانه",
     settings = "تنظیمات",
@@ -563,6 +644,21 @@ val StringsFa = Strings(
     stationName = "نام ایستگاه (مثلاً رادیو جوان)",
     stationUrl = "آدرس استریم (http… به MP3)",
     add = "افزودن",
+    vizRing = "حلقه",
+    vizBars = "میله‌ها",
+    vizMirror = "آینه‌ای",
+    vizWave = "موج",
+    vizPulse = "نبض",
+    vizFire = "آتش",
+    vizBubbles = "حباب‌ها",
+    vizOrbit = "مدار ذرات",
+    vizHex = "شش‌ضلعی",
+    vizSkyline = "افق شهر",
+    vizRibbon = "نوار موج",
+    vizStarburst = "پرتو مرکزی",
+    vizLedGrid = "ماتریس LED",
+    vizScope = "اسیلوسکوپ",
+    vizCascade = "آبشار",
     discoverEmpty = "چارت‌ها به سرویس آنلاین نیاز دارند که وصل نیست.",
     searchNoResults = "نتیجه‌ای نیست",
     volumeLabel = "ولوم",

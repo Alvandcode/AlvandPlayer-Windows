@@ -1012,6 +1012,8 @@ private fun AlvandApp(
                                 accent = accent,
                                 visualizerEnabled = state.visualizerEnabled,
                                 onToggleVisualizer = { settings.setVisualizerEnabled(!state.visualizerEnabled) },
+                                style = state.vizStyle,
+                                onStyleChange = { settings.setVizStyle(it) },
                                 liked = likedNow,
                                 onToggleLike = toggleLikeNow,
                                 onTogglePlay = { coroutineScope.launch { engine.toggle() } },
