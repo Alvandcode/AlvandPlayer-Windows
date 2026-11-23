@@ -187,6 +187,27 @@ class LibraryStore(
     /**
      * اسکن از صفر. آهنگ‌های قبلی تا پایان اسکن نگه داشته می‌شوند تا UI خالی نشود.
      */
+    /** یک‌بارِک — بازیابی کش فقط در شروع انجام می‌شود */
+    private var restoredFromCache = false
+
+    /**
+     * بازیابی کتابخانه از کش دیسک — در شروع برنامه.
+     *
+     * بدون این، هر اجرا کل درایوها اسکن و تگِ همهٔ فایل‌ها خوانده می‌شد و شروع
+     * برنامه خیلی کند بود. کش معتبر ⇒ کتابخانه در لحظه پر می‌شود و اسکن کلاً
+     * لازم نیست (تغییرها را ناظر فایل‌سیستم می‌بیند). معادلِ ScanState.Done
+     * هم ست می‌شود تا افکت‌هایی که منتظر «اسکن تمام‌شده»‌اند قفل نشوند.
+     */
+    suspend fun restoreFromCache() {
+        if (restoredFromCache) return
+        restoredFromCache = true
+        val cached = withContext(Dispatchers.IO) { runCatching { LibraryCache.load() }.getOrNull() }
+            ?: return
+        if (_songs.value.isNotEmpty()) return
+        _songs.value = cached
+        _scanState.value = ScanState.Done(0, cached.size, false)
+    }
+
     fun scan() {
         scanCancelled.set(false)
         scanJob?.cancel()
@@ -228,6 +249,8 @@ class LibraryStore(
                 // درست مثل رفتار اسکن دوباره در اندروید
                 _songs.value = merged
                 _scanState.value = ScanState.Done(added, merged.size, truncated)
+                // کش روی دیسک — شروعِ بعدی آنی است، بدون اسکن کامل
+                withContext(Dispatchers.IO) { LibraryCache.save(merged) }
             } catch (t: Throwable) {
                 if (t is kotlinx.coroutines.CancellationException) throw t
                 _scanState.value = ScanState.Failed(t.message ?: t::class.simpleName.orEmpty())

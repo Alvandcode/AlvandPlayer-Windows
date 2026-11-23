@@ -584,6 +584,25 @@ private fun AlvandApp(
     // بی‌صدا بلعیده می‌شدند. با تغییر error دوباره ظاهر می‌شود.
     var dismissedError by remember { mutableStateOf<String?>(null) }
     var isDropActive by remember { mutableStateOf(false) }
+    // لرزش/چشمک هنگام درگ: ویندوز در حرکت روی پنجره، رویدادهای Enter/Exited را
+    // پشت‌سرهم می‌فرستد؛ اگر روی هر Exited فوراً پنهان شود، اورلی مدام خاموش/روشن
+    // می‌شود. پنهان‌شدن با ۳۰۰ms مهلت و لغو در Enter دوباره، لرزش را از بین می‌برد.
+    val dropHideJob = remember { arrayOfNulls<kotlinx.coroutines.Job>(1) }
+    val showDropOverlay: () -> Unit = {
+        dropHideJob[0]?.cancel()
+        isDropActive = true
+    }
+    val scheduleDropHide: () -> Unit = {
+        dropHideJob[0]?.cancel()
+        dropHideJob[0] = coroutineScope.launch {
+            kotlinx.coroutines.delay(300)
+            isDropActive = false
+        }
+    }
+    val cancelDropOverlay: () -> Unit = {
+        dropHideJob[0]?.cancel()
+        isDropActive = false
+    }
 
     // پیام‌های موقت (مثلاً فرمت پشتیبانی‌نشده) نباید برای همیشه روی صفحه بمانند.
     LaunchedEffect(notice) {
@@ -792,8 +811,11 @@ private fun AlvandApp(
             }
 
             // مثل اندروید که در شروع کتابخانه را از روی MediaStore پر می‌کند،
-            // اگر پوشه‌ای هست ولی کتابخانه خالی است، یک‌بار اسکن می‌کنیم
+            // اگر پوشه‌ای هست ولی کتابخانه خالی است، یک‌بار اسکن می‌کنیم.
+            // اول کش دیسک خوانده می‌شود تا شروع آنی باشد؛ اسکن فقط وقتی که
+            // کشی وجود ندارد (اولین اجرا) لازم است.
             LaunchedEffect(library.roots.roots.collectAsState().value.size) {
+                library.restoreFromCache()
                 if (library.rootCount() > 0 && library.songs.value.isEmpty()) library.scan()
                 // ناظر فایل‌سیستم: فایل‌های جدید/حذف‌شده بدون اسکن دستی دیده می‌شوند
                 library.startWatching()
@@ -856,18 +878,19 @@ private fun AlvandApp(
                         },
                         target = object : DragAndDropTarget {
                             override fun onEntered(event: DragAndDropEvent) {
-                                isDropActive = true
+                                showDropOverlay()
                             }
 
                             override fun onExited(event: DragAndDropEvent) {
-                                isDropActive = false
+                                scheduleDropHide()
                             }
 
                             override fun onEnded(event: DragAndDropEvent) {
-                                isDropActive = false
+                                cancelDropOverlay()
                             }
 
                             override fun onDrop(event: DragAndDropEvent): Boolean {
+                                cancelDropOverlay()
                                 val files = runCatching {
                                     (event.dragData() as? DragData.FilesList)
                                         ?.readFiles().orEmpty().map(::File)

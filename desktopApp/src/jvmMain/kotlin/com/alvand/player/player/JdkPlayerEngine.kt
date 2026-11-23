@@ -801,7 +801,13 @@ override suspend fun previous() {
                     controlMutex.withLock { switchToCurrentAndPlay() }
                 }
             }
-            else -> stopPumpThread()
+            else -> {
+                // پایان صف با تکرار خاموش: آماده‌سازی را پاک کن تا «پلی» بعدی
+                // آهنگ را از نو آماده و از اول پخش کند — وگرنه دیکودر در انتهای
+                // فایل است و play هیچ‌کاری نمی‌کرد (کاربر مجبور بود «قبلی» بزند)
+                preparedItem = null
+                stopPumpThread()
+            }
         }
     }
 
