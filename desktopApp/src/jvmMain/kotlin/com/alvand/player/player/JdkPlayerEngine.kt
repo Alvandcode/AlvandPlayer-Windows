@@ -511,8 +511,15 @@ override suspend fun previous() {
         )
     }
 
-    private fun prepareCurrent() {
-        val item = queue.current() ?: return
+    /**
+     * آماده‌سازی آیتم جاری — **همیشه روی Dispatchers.Default**، هرگز روی نخی که
+     * صدا زده. برای استریم رادیو، `decoderFactory` اتصال سوکت HTTP/TLS و خواندن
+     * هدر را تا ۸-۱۸ ثانیه بلوک می‌کند؛ اگر این‌جا روی نخ UI اجرا می‌شد، هر کلیک
+     * روی ایستگاه پنجره را فریز می‌کرد (باگِ «برنامه فریز شد و بسته نمی‌شود»).
+     * همهٔ فراخواننده‌ها داخل `controlMutex` هستند، پس جابه‌جایی نخ امن است.
+     */
+    private suspend fun prepareCurrent() = withContext(Dispatchers.Default) {
+        val item = queue.current() ?: return@withContext
         preparedItem = null
         val dec = decoderFactory(item.uri, item.mimeHint)
         if (dec == null) {
@@ -526,7 +533,7 @@ override suspend fun previous() {
             output = null
             _state.value = _state.value.copy(error = "cannot-decode", current = item)
             maybeSkipOnError()
-            return
+            return@withContext
         }
         runCatching { decoder?.close() }
         decoder = dec
@@ -544,7 +551,7 @@ override suspend fun previous() {
             output = null
             _state.value = _state.value.copy(error = "no-audio-output", current = item)
             maybeSkipOnError()
-            return
+            return@withContext
         }
         output = out
 

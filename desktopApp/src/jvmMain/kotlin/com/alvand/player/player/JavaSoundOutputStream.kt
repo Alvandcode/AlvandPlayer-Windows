@@ -54,7 +54,30 @@ class JavaSoundSink(
     }
 
     override fun write(data: ByteArray, offset: Int, length: Int) {
-        line?.write(data, offset, length)
+        val l = line ?: return
+        // نوشتنِ تکه‌تکه و وقفه‌پذیر: `SourceDataLine.write` وقتی بافر پُر است تا
+        // جای خالی پیدا شود بلوک می‌کند و وقفه‌پذیر نیست؛ اگر در همان لحظه نخِ
+        // دیگر خط را ببندد، می‌تواند هر دو نخ را برای همیشه قفل کند (برگِ کلاسیک
+        // هنگِ JavaSound روی ویندوز). با این حلقه، هر تکه فقط به‌اندازهٔ فضای
+        // موجود نوشته می‌شود و وقفهٔ نخِ پخش فوراً به خروج می‌رسد.
+        var off = offset
+        var remaining = length
+        while (remaining > 0) {
+            if (Thread.currentThread().isInterrupted) return
+            val space = runCatching { l.available() }.getOrNull() ?: return
+            if (space <= 0) {
+                try {
+                    Thread.sleep(5)
+                } catch (_: InterruptedException) {
+                    return
+                }
+                continue
+            }
+            val chunk = minOf(space, remaining)
+            runCatching { l.write(data, off, chunk) }.getOrNull() ?: return
+            off += chunk
+            remaining -= chunk
+        }
     }
 
     override fun close() {
