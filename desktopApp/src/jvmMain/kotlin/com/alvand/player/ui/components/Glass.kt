@@ -36,18 +36,18 @@ fun Modifier.neumorphBackdrop(
     strength: Float = 1f,
     cornerRadius: Dp = 24.dp
 ): Modifier {
-    val dark = if (isDark) Color(0xFF14161D) else Color(0xFF9FA6C0)
+    val dark = if (isDark) Color(0xFF171922) else Color(0xFF98A0BD)
     val light = if (isDark) Color(0xFF3B4250) else Color.White
     return this.then(
         Modifier.drawBehind {
             // شعاع مؤثر: با نصف ضلع کوتاه clamp می‌شود — برای قرص‌ها (۵۰dp) خودکار
             // به نصف ارتفاع می‌رسد و برای کارت‌های ۲۴dp همان ۲۴dp می‌ماند
             val radius = minOf(cornerRadius.toPx(), size.height / 2f, size.width / 2f)
-            val steps = 9
-            val spread = 1.4.dp.toPx() * strength
+            val steps = 10
+            val spread = 2.0.dp.toPx() * strength
             for (i in steps downTo 1) {
                 val g = i * spread
-                val a = 0.085f * strength * (1f - (i - 1f) / steps)
+                val a = 0.12f * strength * (1f - (i - 1f) / steps)
                 // هایلایت روشن — آفست بالا-چپ
                 drawRoundRect(
                     color = light.copy(alpha = a),

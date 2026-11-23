@@ -29,9 +29,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.alvand.player.data.UiSkinMode
 import com.alvand.player.i18n.LocalStrings
 import com.alvand.player.ui.components.AppMark
 import com.alvand.player.ui.components.MiniBars
+import com.alvand.player.ui.theme.LocalSkin
 import com.alvand.player.ui.icons.Equalizer
 import com.alvand.player.ui.icons.Explore
 import com.alvand.player.ui.icons.GraphicEq
@@ -129,13 +131,35 @@ private fun NavItem(
     onClick: () -> Unit
 ) {
     val pal = LocalAP.current
+    val skin = LocalSkin.current
+    val shape = RoundedCornerShape(14.dp)
+    val pad = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+    val rowModifier = when (skin) {
+        UiSkinMode.NEUMORPH ->
+            if (selected) {
+                // آیتم فعال: فرورفتهٔ تیره‌تر — مثل پیل فعال در عکس مرجع
+                Modifier
+                    .clip(shape)
+                    .clickable(onClick = onClick)
+                    .background(pal.ink.copy(alpha = 0.10f), shape)
+                    .then(pad)
+            } else {
+                Modifier
+                    .clip(shape)
+                    .clickable(onClick = onClick)
+                    .background(Color.Transparent, shape)
+                    .then(pad)
+            }
+        else -> Modifier
+            .clip(shape)
+            .clickable(onClick = onClick)
+            .background(if (selected) accent.copy(alpha = 0.22f) else Color.Transparent, shape)
+            .then(pad)
+    }
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(if (selected) accent.copy(alpha = 0.22f) else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .then(rowModifier),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {

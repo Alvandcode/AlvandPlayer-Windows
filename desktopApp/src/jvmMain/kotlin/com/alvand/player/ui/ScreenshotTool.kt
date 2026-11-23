@@ -61,8 +61,9 @@ object ScreenshotTool {
         dark: Boolean = false,
         persian: Boolean = false,
         accentThemeId: Int = 0,
+        uiSkinId: Int = 0,
         content: @Composable () -> Unit
-    ): String = onRenderThread { renderOnCurrentThread(name, widthDp, heightDp, dark, persian, accentThemeId, content) }
+    ): String = onRenderThread { renderOnCurrentThread(name, widthDp, heightDp, dark, persian, accentThemeId, uiSkinId, content) }
 
     @OptIn(androidx.compose.ui.InternalComposeUiApi::class, androidx.compose.ui.ExperimentalComposeUiApi::class)
     private fun renderOnCurrentThread(
@@ -72,6 +73,7 @@ object ScreenshotTool {
         dark: Boolean,
         persian: Boolean,
         accentThemeId: Int,
+        uiSkinId: Int,
         content: @Composable () -> Unit
     ): String {
         outputDir.mkdirs()
@@ -84,7 +86,7 @@ object ScreenshotTool {
             layoutDirection = if (persian) LayoutDirection.Rtl else LayoutDirection.Ltr
         ) {
             CompositionLocalProvider(LocalStrings provides if (persian) StringsFa else StringsEn) {
-                AlvandTheme(darkTheme = dark, accentThemeId = accentThemeId) {
+                AlvandTheme(darkTheme = dark, accentThemeId = accentThemeId, uiSkinId = uiSkinId) {
                     val pal = LocalAP.current
                     Box(Modifier.fillMaxSize().background(pal.bg)) { content() }
                 }
@@ -115,6 +117,7 @@ object ScreenshotTool {
         dark: Boolean = false,
         persian: Boolean = false,
         accentThemeId: Int = 0,
+        uiSkinId: Int = 0,
         widthDp: Int = 1280,
         heightDp: Int = 820,
         songs: List<com.alvand.player.model.Song> = emptyList(),
@@ -127,7 +130,8 @@ object ScreenshotTool {
         heightDp = heightDp,
         dark = dark,
         persian = persian,
-        accentThemeId = accentThemeId
+        accentThemeId = accentThemeId,
+        uiSkinId = uiSkinId
     ) {
         val accent = accentThemeAt(accentThemeId).accent(dark)
         val queue = queueFor(tracks)
@@ -291,6 +295,7 @@ object ScreenshotTool {
         dark: Boolean = false,
         persian: Boolean = false,
         accentThemeId: Int = 0,
+        uiSkinId: Int = 0,
         widthDp: Int = 1280,
         heightDp: Int = 820,
         progress: Float = 0.34f,
@@ -302,6 +307,7 @@ object ScreenshotTool {
         dark = dark,
         persian = persian,
         accentThemeId = accentThemeId,
+        uiSkinId = uiSkinId,
         widthDp = widthDp,
         heightDp = heightDp,
         progress = progress,

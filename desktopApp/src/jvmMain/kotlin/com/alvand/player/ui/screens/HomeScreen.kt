@@ -42,10 +42,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.alvand.player.data.UiSkinMode
 import com.alvand.player.i18n.LocalStrings
 import com.alvand.player.model.Song
 import com.alvand.player.ui.components.GlassCard
 import com.alvand.player.ui.components.SelectChip
+import com.alvand.player.ui.components.neumorphBackdrop
+import com.alvand.player.ui.theme.LocalSkin
 import com.alvand.player.ui.components.rememberArtwork
 import com.alvand.player.ui.icons.Explore
 import com.alvand.player.ui.icons.KeyboardArrowRight
@@ -363,10 +366,21 @@ private fun FeatureCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val pal = LocalAP.current
+    val skin = LocalSkin.current
+    val shape = RoundedCornerShape(Spacing.radiusMd)
+    // نئومورفیزم: کارت ویژگی همرنگ پس‌زمینه و بیرون‌زدهٔ نرم — نه گرادیان تیره
+    val neumorph = skin == UiSkinMode.NEUMORPH
+    val bgMod = if (neumorph) {
+        // همرنگ پس‌زمینه + سایهٔ جفتی نرم — نه گرادیان تیره
+        Modifier.background(pal.bg, shape).neumorphBackdrop(shape, pal.isDark)
+    } else {
+        Modifier.background(Brush.linearGradient(gradient), shape)
+    }
     Box(
         modifier
-            .clip(RoundedCornerShape(Spacing.radiusMd))
-            .background(Brush.linearGradient(gradient))
+            .clip(shape)
+            .then(bgMod)
             .clickable(onClick = onClick)
             .padding(Spacing.md)
     ) {
@@ -376,7 +390,7 @@ private fun FeatureCard(
                     title,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color.White,
+                    color = if (neumorph) pal.ink else Color.White,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
@@ -384,14 +398,14 @@ private fun FeatureCard(
                 Icon(
                     Icons.Filled.KeyboardArrowRight,
                     contentDescription = null,
-                    tint = Color.White.copy(alpha = 0.8f),
+                    tint = if (neumorph) pal.sub else Color.White.copy(alpha = 0.8f),
                     modifier = Modifier.size(Spacing.md)
                 )
             }
             Text(
                 subtitle,
                 fontSize = 11.sp,
-                color = Color.White.copy(alpha = 0.8f),
+                color = if (neumorph) pal.sub else Color.White.copy(alpha = 0.8f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
