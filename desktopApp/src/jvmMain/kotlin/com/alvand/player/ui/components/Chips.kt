@@ -18,14 +18,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.font.FontWeight
+import com.alvand.player.data.UiSkinMode
 import com.alvand.player.ui.theme.LocalAP
+import com.alvand.player.ui.theme.LocalSkin
 
 /**
- * چیپ انتخاب.
+ * چیپ انتخاب — قرصی‌شکل با شخصیت پوسته:
  *
- * // windows-only: در اندروید از `FilterChip` متریال ۳ استفاده شده که در نسخهٔ
- * دسکتاپ هنوز experimental است. این نسخه همان ظاهر را با پالت اپ می‌سازد تا
- * بعداً بشود جایش را عوض کرد بدون تغییر ظاهری.
+ * • شیشه‌مایع: قرص نیمه‌شفاف با لبهٔ روشن (سبک Apple، عکس مرجع ۱)
+ * • نئومورفیک: قرص همرنگ پس‌زمینهٔ بیرون‌زدهٔ نرم با سایهٔ جفتی؛ حالت انتخاب
+ *   فرورفته و تیره است (عکس مرجع ۲)
+ * • تخت: مات با خط ظریف
  */
 @Composable
 fun SelectChip(
@@ -36,15 +39,44 @@ fun SelectChip(
     onClick: () -> Unit
 ) {
     val pal = LocalAP.current
+    val skin = LocalSkin.current
     val shape = RoundedCornerShape(50)
 
-    Row(
-        modifier = modifier
+    val pad = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+
+    val rowModifier = when (skin) {
+        UiSkinMode.NEUMORPH -> if (selected) {
+            // فرورفته و تیره — مثل پیل فعال در عکس مرجع
+            modifier
+                .clip(shape)
+                .clickable(onClick = onClick)
+                .background(pal.ink, shape)
+                .then(pad)
+        } else {
+            // بیرون‌زدهٔ نرم — همرنگ پس‌زمینه با سایهٔ جفتی
+            modifier
+                .clip(shape)
+                .clickable(onClick = onClick)
+                .background(pal.bg, shape)
+                .neumorphBackdrop(shape, pal.isDark, strength = 0.75f, cornerRadius = 50.dp)
+                .then(pad)
+        }
+        UiSkinMode.FLAT -> modifier
             .clip(shape)
-            .background(if (selected) pal.ink else pal.glass)
-            .border(1.dp, if (selected) pal.ink else pal.glassBorder, shape)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .background(if (selected) pal.ink else pal.glass, shape)
+            .border(1.dp, if (selected) pal.ink else pal.line, shape)
+            .then(pad)
+        else -> modifier
+            .clip(shape)
+            .clickable(onClick = onClick)
+            .background(if (selected) pal.ink else pal.glass, shape)
+            .border(1.dp, if (selected) pal.ink else pal.glassBorder, shape)
+            .then(pad)
+    }
+
+    Row(
+        rowModifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {

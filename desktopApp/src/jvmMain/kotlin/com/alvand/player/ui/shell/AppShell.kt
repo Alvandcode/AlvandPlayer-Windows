@@ -12,9 +12,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
+import com.alvand.player.data.UiSkinMode
 import com.alvand.player.player.EngineState
+import com.alvand.player.theme.liquidGlassBackdrop
+import com.alvand.player.ui.theme.LocalAccentTheme
 import com.alvand.player.ui.theme.LocalAP
+import com.alvand.player.ui.theme.LocalSkin
 
 /**
  * چیدمان اصلی دسکتاپ — موبه‌مو از روی طرح:
@@ -79,11 +84,17 @@ fun AppShell(
     modifier: Modifier = Modifier
 ) {
     val pal = LocalAP.current
+    val skin = LocalSkin.current
+    val accentTheme = LocalAccentTheme.current
 
     BoxWithConstraints(
         modifier
             .fillMaxSize()
-            .background(pal.bg)
+            .background(
+                // پوستهٔ شیشه‌مایع: گرادیان زنده پشت همه‌چیز — شیشه‌ها رنگ محیط را می‌گیرند
+                if (skin == UiSkinMode.GLASS) liquidGlassBackdrop(accentTheme.accent(pal.isDark), pal.isDark)
+                else SolidColor(pal.bg)
+            )
     ) {
         // اگر عرض واقعی از این کمتر بود، پنل راست به مینی‌پلیر پایین تبدیل می‌شود.
         val wideEnoughForPanel = maxWidth >= 980.dp

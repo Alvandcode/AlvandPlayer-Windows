@@ -1,6 +1,7 @@
 package com.alvand.player.ui
 
 import com.alvand.player.data.SettingsStore
+import com.alvand.player.data.UiSkinMode
 import com.alvand.player.library.LibraryRoots
 import com.alvand.player.library.LibraryStore
 import com.alvand.player.library.ScanState
@@ -8,7 +9,9 @@ import com.alvand.player.ui.components.AppTitleBar
 import com.alvand.player.model.Song
 import com.alvand.player.ui.components.loadArtwork
 import com.alvand.player.ui.shell.Screen
+import com.alvand.player.ui.theme.LocalSkin
 import androidx.compose.foundation.background
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -132,22 +135,25 @@ class ScreenshotTest {
 
     @Test
     fun `title bar strip stays neutral`() {
-        // نوار عنوان باید همیشه خنثیِ تم بماند؛ این تست رنگِ همان نوار بالا را
+        // نوار عنوان باید در پوسته‌های خنثیِ تم بماند؛ این تست رنگِ همان نوار بالا را
         // چک می‌کند تا پس‌زمینهٔ پررنگِ زیرِ آن هرگز روی نوار سرریز نکند.
+        // پوسته را تخت می‌کنیم چون در پوستهٔ شیشه‌مایع نوار عمداً گرادیان می‌گیرد.
         val path = ScreenshotTool.render("28-titlebar-strip-check") {
-            Column {
-                val state = rememberWindowState()
-                AppTitleBar(state = state, title = "Alvand Player", onClose = {})
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .fillMaxSize()
-                        .background(
-                            Brush.linearGradient(listOf(Color(0xFF00C853), Color(0xFF00695C)))
-                        )
-                )
+            CompositionLocalProvider(LocalSkin provides UiSkinMode.FLAT) {
+                Column {
+                    val state = rememberWindowState()
+                    AppTitleBar(state = state, title = "Alvand Player", onClose = {})
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .fillMaxSize()
+                            .background(
+                                Brush.linearGradient(listOf(Color(0xFF00C853), Color(0xFF00695C)))
+                            )
+                    )
+                }
             }
-}
+        }
         val bytes = File(path).readBytes()
         val image = org.jetbrains.skia.Image.makeFromEncoded(bytes)
         val bitmap = org.jetbrains.skia.Bitmap()

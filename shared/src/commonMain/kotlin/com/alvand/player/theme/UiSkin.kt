@@ -1,6 +1,8 @@
 package com.alvand.player.theme
 
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import com.alvand.player.data.UiSkinMode
 
 /**
@@ -34,6 +36,27 @@ val UiSkins: List<UiSkin> = listOf(
 fun uiSkinAt(id: Int): UiSkin = UiSkins.firstOrNull { it.id == id } ?: UiSkins[0]
 
 /**
+ * پس‌زمینهٔ گرادیان زندهٔ پوستهٔ شیشه‌مایع — مثل عکس مرجع، شیشه‌ها رنگ محیط را
+ * می‌گیرند. گرادیان از رنگ accent ساخته می‌شود تا با تم هماهنگ بماند:
+ * ایست گرم (نارنجی/کرم) + روشن + ایست سرد (سبز-فیروزه‌ای).
+ */
+fun liquidGlassBackdrop(accent: Color, isDark: Boolean): Brush {
+    return if (isDark) Brush.linearGradient(
+        listOf(
+            lerp(accent, Color(0xFF101018), 0.60f),
+            lerp(accent, Color(0xFF141C28), 0.45f),
+            Color(0xFF0D0D14)
+        )
+    ) else Brush.linearGradient(
+        listOf(
+            lerp(accent, Color(0xFFFFD9A0), 0.50f),  // گرم
+            lerp(accent, Color.White, 0.55f),        // کرم روشن
+            lerp(accent, Color(0xFF7FD8CE), 0.45f)   // سرد
+        )
+    )
+}
+
+/**
  * پالت را به پوستهٔ داده‌شده تبدیل می‌کند.
  * ترتیب اعمال در تم: skinned() اول، tintedWith() بعد — تا رنگ accent هم روی
  * سطح‌های پوسته بنشیند.
@@ -62,10 +85,10 @@ fun AlvandPalette.skinned(skinId: Int): AlvandPalette = when (skinId) {
         ink = Color(0xFFE6EAF2),
         sub = Color(0xFF9AA3B2),
         line = Color(0xFF3F4553),
-        track = Color(0xFF3F4553),
-        card = Color(0xFF2B2F3B),
-        sheet = Color(0xFF2B2F3B),
-        glass = Color(0xFF2B2F3B),
+        track = Color(0xFF333845),
+        card = Color(0xFF262933),
+        sheet = Color(0xFF262933),
+        glass = Color(0xFF262933),
         glassBorder = Color(0xFF424A5A),
         sheen = Color.White.copy(alpha = 0.07f),
         scrim = Color.Black.copy(alpha = 0.65f)
@@ -74,10 +97,10 @@ fun AlvandPalette.skinned(skinId: Int): AlvandPalette = when (skinId) {
         ink = Color(0xFF3A4156),
         sub = Color(0xFF8A90A6),
         line = Color(0xFFD5D9E6),
-        track = Color(0xFFD5D9E6),
-        card = Color(0xFFF1F3FA),
-        sheet = Color(0xFFF1F3FA),
-        glass = Color(0xFFF1F3FA),
+        track = Color(0xFFC9CEE0),
+        card = Color(0xFFE7EAF4),
+        sheet = Color(0xFFE7EAF4),
+        glass = Color(0xFFE7EAF4),
         glassBorder = Color(0xFFFFFFFF),
         sheen = Color.White.copy(alpha = 0.50f),
         scrim = Color.Black.copy(alpha = 0.45f)

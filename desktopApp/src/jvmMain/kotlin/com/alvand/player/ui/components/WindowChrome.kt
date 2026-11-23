@@ -26,7 +26,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.onPointerEvent
@@ -40,7 +42,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
+import com.alvand.player.data.UiSkinMode
+import com.alvand.player.theme.liquidGlassBackdrop
 import com.alvand.player.ui.theme.LocalAP
+import com.alvand.player.ui.theme.LocalAccentTheme
+import com.alvand.player.ui.theme.LocalSkin
 
 /**
  * نوار عنوان اختصاصی — جایگزین تایتل‌بار سفید ویندوز.
@@ -60,6 +66,7 @@ fun AppTitleBar(
     val pal = LocalAP.current
     val density = LocalDensity.current.density
     val maximized = state.placement == WindowPlacement.Maximized
+    val skin = LocalSkin.current
     // نقطهٔ شروع درگ — با مختصات مطلق صفحه، نه دلتای ایونت.
     //
     // چرا مطلق؟ وقتی پنجره زیر موسِ ثابت جابه‌جا می‌شود، سیستم‌عامل ایونت حرکتی
@@ -92,7 +99,13 @@ fun AppTitleBar(
         modifier
             .fillMaxWidth()
             .height(40.dp)
-            .background(pal.bg)
+            .background(
+                // پوستهٔ شیشه‌مایع: نوار عنوان هم گرادیان بگیرد تا یکپارچه دیده شود
+                if (skin == UiSkinMode.GLASS) {
+                    val accentTheme = LocalAccentTheme.current
+                    liquidGlassBackdrop(accentTheme.accent(pal.isDark), pal.isDark)
+                } else SolidColor(pal.bg)
+            )
             .pointerInput(maximized) {
                 if (maximized) return@pointerInput
                 detectDragGestures(

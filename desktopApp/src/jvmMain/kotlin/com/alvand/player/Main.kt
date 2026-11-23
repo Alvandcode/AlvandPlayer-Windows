@@ -61,11 +61,13 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import com.alvand.player.data.SettingsStore
 import com.alvand.player.data.ThemeMode
+import com.alvand.player.data.UiSkinMode
 import com.alvand.player.i18n.LocalStrings
 import com.alvand.player.i18n.StringsEn
 import com.alvand.player.i18n.StringsFa
@@ -117,6 +119,7 @@ import com.alvand.player.data.db.LibraryDao
 import com.alvand.player.data.db.PlaylistSongEntity
 import com.alvand.player.ui.theme.AlvandTheme
 import com.alvand.player.ui.theme.LocalAP
+import com.alvand.player.theme.liquidGlassBackdrop
 import com.alvand.player.ui.theme.LocalAccentTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -801,7 +804,12 @@ private fun AlvandApp(
             Column(
                 Modifier
                     .fillMaxSize()
-                    .background(pal.bg)
+                    .background(
+                        // پوستهٔ شیشه‌مایع: گرادیان زنده پشت همه‌چیز تا شیشه‌ها
+                        // رنگ محیط را بگیرند (مثل عکس مرجع)
+                        if (state.uiSkin == UiSkinMode.GLASS) liquidGlassBackdrop(LocalAccentTheme.current.accent(isDark), isDark)
+                        else SolidColor(pal.bg)
+                    )
             ) {
                 AppTitleBar(state = windowState, title = APP_NAME, onClose = onCloseWindow)
                 Box(Modifier.weight(1f)) {
