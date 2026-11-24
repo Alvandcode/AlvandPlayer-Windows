@@ -39,7 +39,7 @@ class LibraryStoreScanTest {
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         settings = SettingsStore(root.resolve("settings.properties"))
         roots = LibraryRoots(root.resolve("roots.txt"))
-        store = LibraryStore(roots, settings, scope)
+        store = LibraryStore(roots, settings, scope, minSongDurationMs = 0L)
     }
 
     @AfterTest
@@ -94,6 +94,25 @@ class LibraryStoreScanTest {
             Thread.sleep(50)
         }
         error("scan did not finish in time, state = ${store.scanState.value}")
+    }
+
+    @Test
+    fun `audio clips shorter than the minimum duration are not playable`() {
+        // پوستهٔ پیش‌فرض (۳۰ ثانیه): کلیپ‌های کوتاه هرگز وارد کتابخانه نمی‌شوند
+        val short = wav(root, "01 - Clip - Beep.wav", 2, 440)
+        val full = wav(root, "02 - Real - Song.wav", 35, 494)
+        assertTrue(short.exists() && full.exists())
+        val filterStore = LibraryStore(roots, settings, scope)
+        roots.add(root)
+        filterStore.scan()
+
+        val deadline = System.currentTimeMillis() + 60_000
+        while (System.currentTimeMillis() < deadline &&
+            filterStore.scanState.value !is ScanState.Done
+        ) Thread.sleep(50)
+
+        val songs = filterStore.songs.value
+        assertEquals(listOf("Song"), songs.map { it.title }, "clips under 30s must be filtered out")
     }
 
     @Test

@@ -189,7 +189,7 @@ class ScreenshotTest {
 
             val settings = SettingsStore(root.resolve("settings.properties"))
             val roots = LibraryRoots(root.resolve("roots.txt"))
-            val store = LibraryStore(roots, settings, scope)
+            val store = LibraryStore(roots, settings, scope, minSongDurationMs = 0L)
             roots.add(root)
             store.scan()
 

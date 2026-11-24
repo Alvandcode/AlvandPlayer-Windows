@@ -33,8 +33,22 @@ class LibraryStore(
     val roots: LibraryRoots,
     private val settings: SettingsStore,
     private val scope: CoroutineScope,
-    private val scanner: FolderScanner = FolderScanner(excludedDirs = setOf(AppPaths.appData))
+    private val scanner: FolderScanner = FolderScanner(excludedDirs = setOf(AppPaths.appData)),
+    /** برای تست صفر می‌شود؛ در برنامهٔ واقعی پیش‌فرض است */
+    private val minSongDurationMs: Long = MIN_SONG_DURATION_MS
 ) {
+
+    companion object {
+        /**
+         * کمینهٔ طول قابل‌پخش — فایل‌های کوتاه‌تر از این (کلیپ، افکت صوتی،
+         * اعلان و جینگل نرم‌افزارهای دیگر) عمداً از کتابخانه کنار گذاشته می‌شوند؛
+         * نه قابل پخش‌اند و نه جایی در «آخرین پخش‌ها» دارند.
+         */
+        const val MIN_SONG_DURATION_MS = 30_000L
+    }
+
+    /** فایل‌های کوتاه‌تر/بدون مدت معتبر = فیلتر (کاربر: زیر ۳۰ ثانیه نیاید) */
+    private fun playable(song: Song): Boolean = song.durationMs >= minSongDurationMs
 
     private val _songs = MutableStateFlow<List<Song>>(emptyList())
     val songs: StateFlow<List<Song>> = _songs.asStateFlow()
@@ -163,10 +177,13 @@ class LibraryStore(
         }
 
         if (changedFiles.isNotEmpty()) {
-            // تگ فایل تازه روی Dispatchers.IO خوانده و جایگزین/اضافه می‌شود
+            // تگ فایل تازه روی Dispatchers.IO خوانده و جایگزین/اضافه می‌شود —
+            // همان قانون فیلتر کوتاه‌ها اینجا هم اعمال می‌شود
             val rebuilt = ArrayList<Song>(changedFiles.size)
             for (file in changedFiles) {
-                runCatching { TagReader.toSong(file) }.getOrNull()?.let { rebuilt.add(it) }
+                runCatching { TagReader.toSong(file) }.getOrNull()
+                    ?.takeIf { playable(it) }
+                    ?.let { rebuilt.add(it) }
             }
             if (rebuilt.isNotEmpty()) {
                 val byUri = rebuilt.associateBy { it.uri }
@@ -204,8 +221,11 @@ class LibraryStore(
         val cached = withContext(Dispatchers.IO) { runCatching { LibraryCache.load() }.getOrNull() }
             ?: return
         if (_songs.value.isNotEmpty()) return
-        _songs.value = cached
-        _scanState.value = ScanState.Done(0, cached.size, false)
+        // کش‌های قدیمی هم ممکن است کلیپ‌های کوتاه داشته باشند — همین‌جا فیلتر
+        val filtered = cached.filter { playable(it) }
+        if (filtered.isEmpty()) return
+        _songs.value = filtered
+        _scanState.value = ScanState.Done(0, filtered.size, false)
     }
 
     fun scan() {
@@ -237,7 +257,9 @@ class LibraryStore(
                     // اگر کاربر لغو کرد، همین‌جا ولش کن — نباید تا آخر ادامه دهیم
                     if (scanCancelled.get()) return@launch
                     val song = withContext(Dispatchers.IO) { TagReader.toSong(file) }
-                    if (seenInScan.add(song.uri)) {
+                    // فیلتر کوتاه‌ها: کلیپ‌ها و افکت‌های صوتی زیر ۳۰ ثانیه هرگز
+                    // وارد کتابخانه نمی‌شوند (نه پخش‌پذیرند نه معنادار در لیست)
+                    if (seenInScan.add(song.uri) && playable(song)) {
                         merged.add(song)
                         if (knownUris.add(song.uri)) added++
                     }
