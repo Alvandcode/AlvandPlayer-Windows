@@ -42,6 +42,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import com.alvand.player.ui.components.TypingTracker
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.DpSize
@@ -866,9 +867,10 @@ private fun AlvandApp(
                         // وارد می‌شویم که مصرف نشده باشد (Preview قبل از مصرف است،
                         // پس برای Space کمی محافظه‌کاریم و همان رفتار استاندارد را نگه می‌داریم).
                         val ctrl = event.isCtrlPressed
-                        val likelyTyping = screen == Screen.LIBRARY &&
-                            token.length == 1 && token[0].isLetter() && !ctrl
-                        val action = Shortcuts.resolve(token, ctrl, likelyTyping)
+                        // فوکوسِ واقعی روی فیلد متنی، نه حدس از روی صفحه —
+                        // بدون این، چپ/راست وسط تایپ آهنگ را عوض می‌کرد
+                        val typing = TypingTracker.isTyping.value
+                        val action = Shortcuts.resolve(token, ctrl, typing)
                         if (action == ShortcutAction.NONE) return@onPreviewKeyEvent false
                         handleShortcut(action)
                     }

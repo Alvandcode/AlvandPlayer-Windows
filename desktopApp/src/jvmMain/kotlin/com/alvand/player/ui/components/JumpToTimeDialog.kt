@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.alvand.player.i18n.LocalStrings
 import com.alvand.player.ui.components.formatTime
+import com.alvand.player.ui.components.typingFocus
 import com.alvand.player.ui.theme.LocalAP
 
 /**
@@ -104,7 +105,7 @@ fun JumpToTimeDialog(
                         focusedTextColor = pal.ink,
                         unfocusedTextColor = pal.ink
                     ),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().typingFocus()
                 )
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),

@@ -37,7 +37,11 @@ fun MiniBars(
     modifier: Modifier = Modifier,
     barCount: Int = 4
 ) {
-    val transition = rememberInfiniteTransition(label = "miniBars")
+    // وقتی پخش متوقف است انیمیشن اصلاً ساخته نمی‌شود — انیمیشنِ بی‌نهایتِ
+    // ثابت (۴ به ۴) با هر فریم ری‌کمپوزیشن می‌ساخت و CPU/GPU را بی‌دلیل می‌سوزاند
+    // و همین یکی از عوامل کندی کل برنامه بود (این ویجت در سایدبار، کتابخانه
+    // و NowPlaying رندر می‌شود).
+    val transition = if (isPlaying) rememberInfiniteTransition(label = "miniBars") else null
 
     // Row لازم است، نه Box: با Box میله‌ها روی هم می‌افتند و به‌جای نوارهای کنار هم
     // یک نقطه دیده می‌شود.
@@ -48,18 +52,23 @@ fun MiniBars(
     ) {
         repeat(barCount) { i ->
             val target = 8f + (i * 7 % 10)
-            val heightDp by transition.animateFloat(
-                initialValue = 4f,
-                targetValue = if (isPlaying) target else 4f,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(
-                        durationMillis = 350 + (i * 53 % 300),
-                        easing = LinearEasing
+            val heightDp = if (transition != null) {
+                val animated by transition.animateFloat(
+                    initialValue = 4f,
+                    targetValue = target,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(
+                            durationMillis = 350 + (i * 53 % 300),
+                            easing = LinearEasing
+                        ),
+                        repeatMode = RepeatMode.Reverse
                     ),
-                    repeatMode = RepeatMode.Reverse
-                ),
-                label = "bar$i"
-            )
+                    label = "bar$i"
+                )
+                animated
+            } else {
+                4f
+            }
             Box(
                 Modifier
                     .width(3.5.dp)

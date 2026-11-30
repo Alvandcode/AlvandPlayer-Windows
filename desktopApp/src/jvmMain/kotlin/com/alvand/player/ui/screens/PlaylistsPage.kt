@@ -43,6 +43,7 @@ import com.alvand.player.data.db.PlaylistSongEntity
 import com.alvand.player.i18n.LocalStrings
 import com.alvand.player.model.Song
 import com.alvand.player.ui.components.GlassCard
+import com.alvand.player.ui.components.typingFocus
 import com.alvand.player.ui.components.SelectChip
 import com.alvand.player.ui.components.rememberArtwork
 import com.alvand.player.ui.theme.LocalAP
@@ -110,7 +111,7 @@ fun PlaylistsPage(
                             unfocusedTextColor = LocalAP.current.ink
                         ),
                         shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().typingFocus()
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         SelectChip(s.playlistCreate, true, onClick = {

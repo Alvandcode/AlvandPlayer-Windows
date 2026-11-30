@@ -68,6 +68,7 @@ import com.alvand.player.library.ScanState
 import com.alvand.player.model.Song
 import com.alvand.player.ui.components.ArtworkThumb
 import com.alvand.player.ui.components.GlassCard
+import com.alvand.player.ui.components.typingFocus
 import com.alvand.player.ui.components.MiniBars
 import com.alvand.player.ui.components.SelectChip
 import com.alvand.player.ui.components.formatTime
@@ -109,7 +110,9 @@ fun LibraryPage(
 
     // `scan` یک delegate است، پس smart-cast روی خودش ممکن نیست؛ یک val محلی می‌گیریم.
     val scanState = scan
-    val visible = store.visibleSongs()
+    // فیلتر+سورتِ لیست کامل روی هر ری‌کمپوزیشن (مثلاً هر تیکِ پیشرفت اسکن یا هر
+    // تغییر nowPlayingId) اجرا نمی‌شود — فقط وقتی ورودی‌های واقعی‌اش عوض شوند
+    val visible = remember(songs, query, favoritesOnly, settings) { store.visibleSongs() }
 
     // ساختار: کل صفحه یک LazyColumn است و هدر به‌عنوان item. قبلاً Column.verticalScroll
     // دور LazyColumn بود که در اولین پکینگ کتابخانه با "infinite maximum height"
@@ -226,7 +229,7 @@ private fun SearchField(value: String, hint: String, onValueChange: (String) -> 
             unfocusedTextColor = pal.ink
         ),
         shape = RoundedCornerShape(16.dp),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().typingFocus()
     )
 }
 

@@ -49,6 +49,7 @@ import com.alvand.player.i18n.LocalStrings
 import com.alvand.player.library.LibraryFilter
 import com.alvand.player.model.Song
 import com.alvand.player.ui.components.ArtworkThumb
+import com.alvand.player.ui.components.typingFocus
 import com.alvand.player.ui.components.rememberArtwork
 import com.alvand.player.ui.icons.Radio
 import com.alvand.player.ui.theme.LocalAP
@@ -180,7 +181,7 @@ fun RadioPage(
                     onValueChange = { addName = it },
                     label = { Text(s.stationName) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().typingFocus()
                 )
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
@@ -188,7 +189,7 @@ fun RadioPage(
                     onValueChange = { addUrl = it },
                     label = { Text(s.stationUrl) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().typingFocus()
                 )
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.align(Alignment.End)) {

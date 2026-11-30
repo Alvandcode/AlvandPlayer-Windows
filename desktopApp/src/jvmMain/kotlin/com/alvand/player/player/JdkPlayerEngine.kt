@@ -93,6 +93,10 @@ class JdkPlayerEngine(
     @Volatile
     private var seekRequestMs: Long = -1L
 
+    /** تُروتِل انتشار وضعیت پخش — فقط نخِ پمپ می‌نویسد */
+    @Volatile
+    private var lastStateEmitNanos = 0L
+
     /**
      * حلقهٔ A–B (میلی‌ثانیه) — مثل جت‌آدیو و VLC.
      * با عوض شدن آهنگ پاک می‌شود؛ مال همین آهنگ است نه کل صف.
@@ -746,8 +750,15 @@ override suspend fun previous() {
                     dec.format.sampleRate
                 )
             }.getOrNull().orEmpty()
-            if (played != _state.value.positionMs || spectrum.isNotEmpty()) {
-                _state.value = _state.value.copy(positionMs = played, spectrum = spectrum)
+            // تُروتِل انتشار وضعیت — هر بلوک صوتی (~۲۶ms) یک کپی کامل State با
+            // لیست طیف می‌سازد که همهٔ جمع‌کننده‌های engineState را دوباره‌رسم می‌کرد؛
+            // حداکثر ۲۵ بار در ثانیه کافی است (نوار پیشرفت نرم می‌ماند، UI سبک‌تر)
+            val nowNanos = System.nanoTime()
+            if (nowNanos - lastStateEmitNanos >= 40_000_000L) {
+                lastStateEmitNanos = nowNanos
+                if (played != _state.value.positionMs || spectrum.isNotEmpty()) {
+                    _state.value = _state.value.copy(positionMs = played, spectrum = spectrum)
+                }
             }
         }
     }

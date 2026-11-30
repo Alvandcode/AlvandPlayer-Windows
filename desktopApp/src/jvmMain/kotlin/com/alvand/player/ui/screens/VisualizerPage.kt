@@ -79,16 +79,9 @@ fun VisualizerPage(
     val pal = LocalAP.current
     val s = LocalStrings.current
     val current = state.current
-    val vizTime = rememberVizTime()
-
-    // یک انیمیشن آرام برای چرخش حلقه، حتی وقتی ساکن است
-    val transition = rememberInfiniteTransition(label = "vizRing")
-    val spin by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(tween(24_000, easing = LinearEasing), RepeatMode.Restart),
-        label = "spin"
-    )
+    // انیمیشن زمان فقط وقتی پخش روشن است — بدون این، صفحهٔ ویژوالایزر حتی با
+    // پخش متوقف/غیرفعال با ۶۰ فریم در ثانیه دوباره‌رسم می‌شد و CPU می‌سوزاند
+    val vizTime = rememberVizTime(state.isPlaying && visualizerEnabled)
     // اگر طیف نداریم: وقتی پخش متوقف است صادقانه صفر می‌مانیم — حلقهٔ خالی
     // بهتر از حرکت قلابی است (قبلاً ۴۸ میلهٔ ساختگی ثابت رندر می‌شد)
     val bars = remember(state.spectrum, state.isPlaying) {

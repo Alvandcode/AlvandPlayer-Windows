@@ -53,16 +53,22 @@ object VisualizerStyles {
 fun vizStyleName(strings: com.alvand.player.i18n.Strings, id: Int): String =
     strings.vizStyleName(id)
 
-/** زمان پایه برای انیمیشن‌ها — بیرون Canvas تا در هر فریم تغییر نکند */
+/**
+ * زمان پایه برای انیمیشن‌ها — بیرون Canvas تا در هر فریم تغییر نکند.
+ *
+ * فقط وقتی «play» است انیمیشن ساخته می‌شود؛ در حالت توقف مقدار ثابت
+ * برمی‌گردد و هیچ انیمیشن بی‌نهایتی فریم‌ها را دوباره‌رسم نمی‌کند.
+ */
 @Composable
-fun rememberVizTime(): Long {
+fun rememberVizTime(play: Boolean): Long {
+    if (!play) return 0L
     val t = rememberInfiniteTransition(label = "vizTime")
     val x by t.animateFloat(
         0f, 1000f,
         infiniteRepeatable(tween(60_000, easing = LinearEasing), RepeatMode.Restart),
         label = "t"
     )
-    return remember(x) { (x * 60L).toLong() }
+    return (x * 60L).toLong()
 }
 
 /** مرز مشترک همهٔ افکت‌ها */

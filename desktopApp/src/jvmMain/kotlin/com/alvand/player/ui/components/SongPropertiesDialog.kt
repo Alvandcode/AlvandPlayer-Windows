@@ -36,6 +36,7 @@ import com.alvand.player.library.SongFileInfoReader
 import com.alvand.player.library.TagWriter
 import com.alvand.player.model.Song
 import com.alvand.player.ui.components.formatTime
+import com.alvand.player.ui.components.typingFocus
 import com.alvand.player.ui.theme.LocalAP
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -281,7 +282,7 @@ private fun TagEditField(label: String, value: String, onChange: (String) -> Uni
                 unfocusedTextColor = pal.ink
             ),
             textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, color = pal.ink),
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f).typingFocus()
         )
     }
 }

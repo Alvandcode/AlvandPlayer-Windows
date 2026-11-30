@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import com.alvand.player.i18n.LocalStrings
 import com.alvand.player.model.Song
 import com.alvand.player.ui.components.GlassCard
+import com.alvand.player.ui.components.typingFocus
 import com.alvand.player.ui.components.formatTime
 import com.alvand.player.ui.theme.LocalAP
 
@@ -106,6 +107,7 @@ fun TopSearchBar(
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusRequester(focusRequester)
+                        .typingFocus()
                 )
                 if (query.isNotBlank()) {
                     GlassCard(
