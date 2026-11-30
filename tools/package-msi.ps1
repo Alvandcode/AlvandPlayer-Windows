@@ -21,7 +21,10 @@
 [CmdletBinding()]
 param(
     [string]$ProjectRoot = '',
-    [string]$Version = ''
+    [string]$Version = '',
+    # با این سوییچ نصب‌کننده بدون هیچ ویزاردی ساخته می‌شود (UAC + نوار پیشرفت).
+    # برای دور زدن باگ 2819 صفحهٔ مجوز روی ویندوزهای فارسی/RTL.
+    [switch]$NoUI
 )
 
 $ErrorActionPreference = 'Stop'
@@ -160,6 +163,7 @@ try {
         "-dProductCode=$ProductCode"
         "-dLicensePath=$(Join-Path $ProjectRoot 'tools/license.rtf')"
     )
+    if ($NoUI) { $defs += '-dNoUI=1' }
 
     $compile = @(
         @{ Source = $mainWxs; Out = (Join-Path $workDir 'alvand.wixobj') }
@@ -182,7 +186,7 @@ try {
 
     # -------------------------------------------------------- 4) light
     Write-Host 'light: linking msi...'
-    $msiName = "AlvandPlayer-$Version.msi"
+    $msiName = "AlvandPlayer-$Version$(if ($NoUI) { '-nogui' }).msi"
     $msiPath = Join-Path $outDir $msiName
     $lightOut = & (Join-Path $wixDir 'light.exe') -nologo `
         -ext WixUtilExtension `
